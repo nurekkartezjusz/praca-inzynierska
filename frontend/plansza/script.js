@@ -331,6 +331,9 @@ function connectWebSocket(invitationId) {
             updateMyPlayerSlot();
             isRoomHost = data.host_id === myUserId;
             myUsername = data.username || myUsername;
+            if (myClass && myUserId !== null) {
+                playerClasses[myUserId] = { klass: myClass, name: myUsername || 'Gracz' };
+            }
             opponentName = data.opponent_username || 'Gracz';
             var firstOpponent = roomPlayers.find(function(player) { return player.id !== myPlayerId; });
             if (firstOpponent) opponentName = firstOpponent.username;
@@ -701,7 +704,9 @@ document.addEventListener("DOMContentLoaded", function() {
             }
       if (isMultiplayer) {
         myClass = selectedClass;
+              if (myUserId !== null) {
                 playerClasses[myUserId] = { klass: selectedClass, name: myUsername };
+              }
         console.log(`selectClass clicked: sending select_class for user ${myUserId}, class=${selectedClass}`);
         sendGameAction({ type: "select_class", class: selectedClass });
                 showMsg("Klasa wybrana. Gospodarz rozpocznie grę, gdy wszyscy będą gotowi.");
