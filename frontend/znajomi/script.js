@@ -4,6 +4,13 @@ const AVATAR_COLORS = {
     koszulka: ["czarna", "czerwona", "niebieska", "zielona", "biala", "rozowa"],
     spodnie: ["czarne", "biale", "szare", "niebieskie"]
 };
+const AVATAR_STYLE_LIMITS = {
+    skora: 3,
+    usta: 6,
+    oczy: 4,
+    wlosy: 6,
+    koszulka: 3
+};
 let loadedFriends = [];
 
 // Bezpieczne parsowanie JSON z odpowiedzi
@@ -68,6 +75,64 @@ function logout() {
 // Pobierz inicjały użytkownika
 function getInitials(username) {
     return (username || '').substring(0, 2).toUpperCase();
+}
+
+function createAvatarPreview(user) {
+    let avatarState = user.avatar;
+    if (!avatarState) {
+        return `<div class="avatar-preview">${getInitials(user.username)}</div>`;
+    }
+
+    try {
+        if (typeof avatarState === 'string') {
+            avatarState = JSON.parse(avatarState);
+        }
+    } catch (error) {
+        return `<div class="avatar-preview">${getInitials(user.username)}</div>`;
+    }
+
+    if (!avatarState || typeof avatarState !== 'object' || Array.isArray(avatarState)) {
+        return `<div class="avatar-preview">${getInitials(user.username)}</div>`;
+    }
+
+    const defaults = {
+        skora: 1,
+        usta: 1,
+        oczy: 1,
+        wlosy: 1,
+        wlosyColorIndex: 0,
+        koszulka: 1,
+        koszulkaColorIndex: 0
+    };
+    avatarState = { ...defaults, ...avatarState };
+
+    if (Object.keys(AVATAR_STYLE_LIMITS).some(part =>
+        !Number.isInteger(avatarState[part]) ||
+        avatarState[part] < 1 ||
+        avatarState[part] > AVATAR_STYLE_LIMITS[part]
+    )) {
+        return `<div class="avatar-preview">${getInitials(user.username)}</div>`;
+    }
+
+    const previewLayers = ["skora", "usta", "oczy", "wlosy", "koszulka"].map(part => {
+        let filename = `${part}${avatarState[part]}`;
+        if (AVATAR_COLORS[part]) {
+            const colorIndex = avatarState[`${part}ColorIndex`];
+            const color = AVATAR_COLORS[part][colorIndex];
+            if (!color) {
+                return null;
+            }
+            filename += `_${color}`;
+        }
+
+        return `<img class="layer" src="../wybor%20awatara/img/${part}/${filename}.png" alt="">`;
+    });
+
+    if (previewLayers.includes(null)) {
+        return `<div class="avatar-preview">${getInitials(user.username)}</div>`;
+    }
+
+    return `<div class="avatar-preview avatar-preview-face" role="img" aria-label="Awatar użytkownika">${previewLayers.join('')}</div>`;
 }
 
 function renderOwnAvatar(avatarState) {
@@ -225,7 +290,6 @@ async function loadFriends() {
 
 // Stwórz kartę użytkownika
 function createUserCard(user, type) {
-    const initials = getInitials(user.username);
     let actions = '';
     let status = '';
 
@@ -254,7 +318,6 @@ function createUserCard(user, type) {
             <button class="btn-danger-small" onclick="rejectFriendRequest(${user.friendship_id})">Odrzuć</button>
         `;
     } else if (type === 'friend') {
-        status = '<span class="status friends">Znajomy</span>';
         actions = `
             <button class="btn-invite-game" onclick="inviteToGame('${user.username}')">Zaproś do gry</button>
             <button class="btn-danger-small" onclick="removeFriend(${user.friendship_id}, '${user.username}')">Usuń</button>
@@ -264,7 +327,7 @@ function createUserCard(user, type) {
     return `
         <div class="user-card">
             <div class="user-info">
-                <div class="avatar-preview">${initials}</div>
+                ${createAvatarPreview(user)}
                 <div class="user-details">
                     <div class="username">${user.username}</div>
                     <div class="email">${user.email}</div>

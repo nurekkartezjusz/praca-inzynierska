@@ -257,6 +257,21 @@ input:focus-visible {
     font-size: 8px;
 }
 
+.avatar-preview-face {
+    overflow: hidden;
+}
+
+.avatar-preview-face .layer {
+    position: absolute;
+    top: -18%;
+    left: 50%;
+    width: 165%;
+    height: 165%;
+    transform: translateX(-50%);
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
 .user-details {
     min-width: 0;
 }
