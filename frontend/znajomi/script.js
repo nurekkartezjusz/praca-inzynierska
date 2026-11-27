@@ -308,7 +308,6 @@ function createUserCard(user, type) {
                 `;
                 break;
             case 'friends':
-                status = '<span class="status friends">Znajomy</span>';
                 actions = `<button class="btn-danger-small" onclick="removeFriend(${user.friendship_id}, '${user.username}')">Usuń</button>`;
                 break;
         }
