@@ -12,6 +12,8 @@ const AVATAR_STYLE_LIMITS = {
     koszulka: 3
 };
 let loadedFriends = [];
+let currentUserAvatar = parseAvatarState({});
+let selectedFriendUsername = null;
 
 // Bezpieczne parsowanie JSON z odpowiedzi
 async function safeJsonParse(response) {
@@ -28,9 +30,11 @@ async function safeJsonParse(response) {
 function renderFriendsList() {
     const friendsDiv = document.getElementById('friendsList');
     const query = document.getElementById('friendFilter').value.trim().toLocaleLowerCase();
-    const filteredFriends = loadedFriends.filter(friend =>
+    const filteredFriends = loadedFriends.map((friend, index) => ({ friend, index })).filter(({ friend }) =>
         friend.username.toLocaleLowerCase().includes(query)
     );
+
+    renderRestingAvatar();
 
     if (filteredFriends.length === 0) {
         friendsDiv.innerHTML = query
@@ -39,7 +43,9 @@ function renderFriendsList() {
         return;
     }
 
-    friendsDiv.innerHTML = filteredFriends.map(friend => createUserCard(friend, 'friend')).join('');
+    friendsDiv.innerHTML = filteredFriends
+        .map(({ friend, index }) => createUserCard(friend, 'friend', index))
+        .join('');
 }
 
 function updateInvitationTabCount() {
@@ -135,7 +141,19 @@ function createAvatarPreview(user) {
     return `<div class="avatar-preview avatar-preview-face" role="img" aria-label="Awatar użytkownika">${previewLayers.join('')}</div>`;
 }
 
-function renderOwnAvatar(avatarState) {
+function parseAvatarState(avatarState) {
+    if (typeof avatarState === 'string') {
+        try {
+            avatarState = JSON.parse(avatarState);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    if (!avatarState || typeof avatarState !== 'object' || Array.isArray(avatarState)) {
+        return null;
+    }
+
     const defaults = {
         skora: 1,
         usta: 1,
@@ -148,19 +166,55 @@ function renderOwnAvatar(avatarState) {
         spodnieColorIndex: 0
     };
     const state = { ...defaults, ...avatarState };
+    const limits = { ...AVATAR_STYLE_LIMITS, spodnie: 3 };
+
+    if (Object.keys(limits).some(part =>
+        !Number.isInteger(state[part]) || state[part] < 1 || state[part] > limits[part]
+    )) {
+        return null;
+    }
+
+    if (Object.keys(AVATAR_COLORS).some(part => {
+        const colorIndex = state[`${part}ColorIndex`];
+        return !Number.isInteger(colorIndex) || colorIndex < 0 || colorIndex >= AVATAR_COLORS[part].length;
+    })) {
+        return null;
+    }
+
+    return state;
+}
+
+function renderAvatar(avatarState) {
+    if (!avatarState) return;
 
     ["skora", "usta", "oczy", "wlosy", "koszulka", "spodnie"].forEach(part => {
         const image = document.getElementById(`friend-avatar-${part}`);
         const colorOptions = AVATAR_COLORS[part];
-        let filename = `${part}${state[part]}`;
+        let filename = `${part}${avatarState[part]}`;
 
         if (colorOptions) {
-            const color = colorOptions[state[`${part}ColorIndex`]] || colorOptions[0];
+            const color = colorOptions[avatarState[`${part}ColorIndex`]] || colorOptions[0];
             filename += `_${color}`;
         }
 
-        image.src = `../wybor%20awatara/img/${part}/${filename}.png`;
+        const src = `../wybor%20awatara/img/${part}/${filename}.png`;
+        if (image.getAttribute('src') !== src) {
+            image.src = src;
+        }
     });
+}
+
+function renderRestingAvatar() {
+    const selectedFriend = loadedFriends.find(friend => friend.username === selectedFriendUsername);
+    renderAvatar(selectedFriend
+        ? parseAvatarState(selectedFriend.avatar) || currentUserAvatar
+        : currentUserAvatar);
+}
+
+function renderOwnAvatar(avatarState) {
+    const parsedAvatar = parseAvatarState(avatarState);
+    currentUserAvatar = parsedAvatar || parseAvatarState({});
+    renderRestingAvatar();
 }
 
 async function loadCurrentUser() {
@@ -174,7 +228,7 @@ async function loadCurrentUser() {
         }
 
         const user = await safeJsonParse(response);
-        renderOwnAvatar(user.avatar ? JSON.parse(user.avatar) : {});
+        renderOwnAvatar(user.avatar);
     } catch (error) {
         console.error('Błąd pobierania profilu:', error);
         showToast('Nie udało się pobrać awatara gracza', 'error');
@@ -274,10 +328,14 @@ async function loadFriends() {
         const friendsDiv = document.getElementById('friendsList');
         const countSpan = document.getElementById('friendCount');
         loadedFriends = friends;
+        if (selectedFriendUsername && !loadedFriends.some(friend => friend.username === selectedFriendUsername)) {
+            selectedFriendUsername = null;
+        }
         countSpan.textContent = friends.length;
 
         if (friends.length === 0) {
             friendsDiv.innerHTML = '<div class="empty-state">Nie masz jeszcze znajomych. Użyj wyszukiwarki powyżej!</div>';
+            renderRestingAvatar();
             return;
         }
 
@@ -289,7 +347,7 @@ async function loadFriends() {
 }
 
 // Stwórz kartę użytkownika
-function createUserCard(user, type) {
+function createUserCard(user, type, friendIndex) {
     let actions = '';
     let status = '';
 
@@ -324,7 +382,7 @@ function createUserCard(user, type) {
     }
 
     return `
-        <div class="user-card">
+        <div class="user-card${type === 'friend' ? ` user-card--friend${selectedFriendUsername === user.username ? ' is-selected' : ''}` : ''}"${type === 'friend' ? ` data-friend-index="${friendIndex}"` : ''}>
             <div class="user-info">
                 ${createAvatarPreview(user)}
                 <div class="user-details">
@@ -661,6 +719,43 @@ document.getElementById('searchInput').addEventListener('input', (e) => {
 });
 
 document.getElementById('friendFilter').addEventListener('input', renderFriendsList);
+
+const friendsList = document.getElementById('friendsList');
+friendsList.addEventListener('pointerover', event => {
+    const card = event.target.closest('.user-card--friend');
+    if (!card || card.contains(event.relatedTarget)) return;
+
+    const friend = loadedFriends[Number(card.dataset.friendIndex)];
+    if (friend) {
+        renderAvatar(parseAvatarState(friend.avatar) || currentUserAvatar);
+    }
+});
+friendsList.addEventListener('pointerout', event => {
+    const card = event.target.closest('.user-card--friend');
+    if (!card || card.contains(event.relatedTarget)) return;
+
+    const nextCard = event.relatedTarget && event.relatedTarget.closest
+        ? event.relatedTarget.closest('.user-card--friend')
+        : null;
+    if (!nextCard) {
+        renderRestingAvatar();
+    }
+});
+friendsList.addEventListener('click', event => {
+    if (event.target.closest('button, a, input')) return;
+
+    const card = event.target.closest('.user-card--friend');
+    if (!card) return;
+
+    const friend = loadedFriends[Number(card.dataset.friendIndex)];
+    if (!friend) return;
+
+    selectedFriendUsername = selectedFriendUsername === friend.username ? null : friend.username;
+    friendsList.querySelectorAll('.user-card--friend').forEach(friendCard => {
+        friendCard.classList.toggle('is-selected', friendCard === card && selectedFriendUsername !== null);
+    });
+    renderAvatar(parseAvatarState(friend.avatar) || currentUserAvatar);
+});
 
 // Inicjalizacja
 checkAuth();
