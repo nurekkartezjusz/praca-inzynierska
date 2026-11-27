@@ -273,7 +273,10 @@ input:focus-visible {
 }
 
 .user-details {
+    display: flex;
     min-width: 0;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .user-details .username {
@@ -284,7 +287,6 @@ input:focus-visible {
     line-height: 1.6;
 }
 
-.user-details .email,
 .game-type {
     overflow-wrap: anywhere;
     color: #3d2780;

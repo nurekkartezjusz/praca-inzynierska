@@ -329,7 +329,6 @@ function createUserCard(user, type) {
                 ${createAvatarPreview(user)}
                 <div class="user-details">
                     <div class="username">${user.username}</div>
-                    <div class="email">${user.email}</div>
                     ${status}
                 </div>
             </div>
