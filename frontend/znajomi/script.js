@@ -51,7 +51,10 @@ function renderFriendsList() {
 function updateInvitationTabCount() {
     const friendRequests = Number(document.getElementById('requestCount').textContent) || 0;
     const gameInvitations = Number(document.getElementById('gameInvitationCount').textContent) || 0;
-    document.getElementById('pendingInvitationCount').textContent = friendRequests + gameInvitations;
+    const pendingCount = friendRequests + gameInvitations;
+    const countBadge = document.getElementById('pendingInvitationCount');
+    countBadge.textContent = pendingCount;
+    countBadge.hidden = pendingCount === 0;
 }
 
 // Sprawdź czy użytkownik jest zalogowany

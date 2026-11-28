@@ -137,6 +137,10 @@ input:focus-visible {
     background: #ff7b7b;
 }
 
+.tab-count[hidden] {
+    display: none;
+}
+
 .friends-tab-content {
     display: grid;
     height: 420px;
