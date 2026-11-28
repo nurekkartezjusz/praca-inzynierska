@@ -607,11 +607,10 @@ async function loadGameInvitations() {
         };
 
         invitationsDiv.innerHTML = invitations.map(inv => {
-            const initials = getInitials(inv.inviter.username);
             return `
                 <div class="user-card game-invitation-card">
                     <div class="user-info">
-                        <div class="avatar-preview">${initials}</div>
+                        ${createAvatarPreview(inv.inviter)}
                         <div class="user-details">
                             <div class="username">${inv.inviter.username}</div>
                             <div class="game-type">zaprasza Cię do gry: <strong>${gameNames[inv.game_type]}</strong></div>

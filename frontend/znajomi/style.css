@@ -235,6 +235,38 @@ input:focus-visible {
     background: #fff;
 }
 
+.game-invitation-card {
+    min-height: 82px;
+    padding: 10px 12px;
+    border-left: 5px solid #9a6be0;
+    background: #fbf8ff;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.game-invitation-card .avatar-preview {
+    width: 56px;
+    height: 56px;
+    flex-basis: 56px;
+    border-width: 3px;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.game-invitation-card .game-type {
+    margin-top: 2px;
+}
+
+.game-invitation-card .game-type strong {
+    margin: 3px 0 0;
+    padding: 2px 5px;
+    border: 1px solid #c8a5ff;
+    background: #ede2ff;
+}
+
+.game-invitation-card .invitation-time {
+    margin-top: 2px;
+    color: #5a5363;
+}
+
 .user-card--friend {
     cursor: pointer;
     transition: background-color 350ms ease, transform 350ms ease, box-shadow 350ms ease;
@@ -498,6 +530,17 @@ input:focus-visible {
     .user-actions {
         width: 100%;
         justify-content: flex-start;
+    }
+
+    .game-invitation-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .game-invitation-card .user-info,
+    .game-invitation-card .user-actions {
+        width: 100%;
     }
 
     .user-actions button {
