@@ -39,7 +39,7 @@ function renderFriendsList() {
     if (filteredFriends.length === 0) {
         friendsDiv.innerHTML = query
             ? '<div class="empty-state">Nie znaleziono znajomych</div>'
-            : '<div class="empty-state">Nie masz jeszcze znajomych. Użyj wyszukiwarki powyżej!</div>';
+            : '<div class="empty-state">Nie masz jeszcze znajomych. Użyj wyszukiwarki w zakładce „Szukaj i zaproszenia” </div>';
         return;
     }
 
@@ -334,7 +334,7 @@ async function loadFriends() {
         countSpan.textContent = friends.length;
 
         if (friends.length === 0) {
-            friendsDiv.innerHTML = '<div class="empty-state">Nie masz jeszcze znajomych. Użyj wyszukiwarki powyżej!</div>';
+            friendsDiv.innerHTML = '<div class="empty-state">Nie masz jeszcze znajomych. Użyj wyszukiwarki w zakładce „Szukaj i zaproszenia”.</div>';
             renderRestingAvatar();
             return;
         }
