@@ -334,7 +334,7 @@ async function loadFriends() {
         countSpan.textContent = friends.length;
 
         if (friends.length === 0) {
-            friendsDiv.innerHTML = '<div class="empty-state">Nie masz jeszcze znajomych. Użyj wyszukiwarki w zakładce „Szukaj i zaproszenia”.</div>';
+            friendsDiv.innerHTML = '<div class="empty-state">Nie masz jeszcze znajomych. Użyj wyszukiwarki w zakładce „Szukaj i zaproszenia”</div>';
             renderRestingAvatar();
             return;
         }
