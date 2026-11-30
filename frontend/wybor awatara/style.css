@@ -82,9 +82,7 @@ body{
     width:100%;
     aspect-ratio:1;
     overflow:hidden;
-    background:#fff;
-    border:3px solid #000;
-    box-shadow:4px 4px 0 #000;
+    background:transparent;
 }
 .layer{
     position:absolute;

@@ -22,6 +22,8 @@ const state = {
     spodnie: 1,
     spodnieColorIndex: 0
 };
+let avatarReady = false;
+
 function prev(part) {
     changeStyle(part, -1);
 }
@@ -60,7 +62,7 @@ function update(part) {
     }
     img.src = path;
 }
-window.onload = () => {
+window.onload = async () => {
     ["skora", "usta", "oczy", "wlosy", "koszulka", "spodnie"].forEach(update);
     
     const urlParams = new URLSearchParams(window.location.search);
@@ -69,10 +71,57 @@ window.onload = () => {
     const homeBtn = document.getElementById('home-btn');
     if (isNewUser && homeBtn) {
         homeBtn.style.display = 'none';
+        avatarReady = true;
+        return;
+    }
+
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+        showError('Musisz być zalogowany, aby zmienić awatara.');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/me', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!response.ok) {
+            showError('Nie udało się wczytać awatara.');
+            return;
+        }
+
+        const userData = await response.json();
+        if (userData.avatar) {
+            const savedAvatar = typeof userData.avatar === 'string'
+                ? JSON.parse(userData.avatar)
+                : userData.avatar;
+
+            if (!savedAvatar || typeof savedAvatar !== 'object' || Array.isArray(savedAvatar)) {
+                throw new Error('Nieprawidłowy format zapisanego awatara.');
+            }
+
+            Object.keys(state).forEach((part) => {
+                if (Object.prototype.hasOwnProperty.call(savedAvatar, part)) {
+                    state[part] = savedAvatar[part];
+                }
+            });
+            ["skora", "usta", "oczy", "wlosy", "koszulka", "spodnie"].forEach(update);
+        }
+
+        avatarReady = true;
+    } catch (error) {
+        console.error("Błąd wczytywania awatara:", error);
+        showError('Nie udało się wczytać awatara.');
     }
 };
 
 async function startGame() {
+    if (!avatarReady) {
+        showError('Poczekaj, aż awatar zostanie wczytany.');
+        return;
+    }
+
     const API_URL = '/api';
     const token = localStorage.getItem('access_token');
 
