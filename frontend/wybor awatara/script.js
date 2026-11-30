@@ -68,9 +68,9 @@ window.onload = async () => {
     const urlParams = new URLSearchParams(window.location.search);
     const isNewUser = urlParams.get('new') === 'true';
 
-    const homeBtn = document.getElementById('home-btn');
-    if (isNewUser && homeBtn) {
-        homeBtn.style.display = 'none';
+    const closeBtn = document.getElementById('close-btn');
+    if (isNewUser && closeBtn) {
+        closeBtn.style.display = 'none';
         avatarReady = true;
         return;
     }
