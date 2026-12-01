@@ -26,7 +26,7 @@ async def add_security_headers(request, call_next):
     response.headers["Strict-Transport-Security"] = "max-age=31536000"
 
     # Najpierw testuj CSP w trybie raportowania — nie blokuje zasobów strony.
-    response.headers["Content-Security-Policy-Report-Only"] = (
+    response.headers["Content-Security-Policy"] = (
     "default-src 'self'; "
     "script-src 'self'; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
