@@ -190,27 +190,28 @@ def reset_password(reset_data: PasswordReset, db: Session = Depends(get_db)):
 def _build_reset_email_html(reset_token: str) -> str:
     return f"""
     <html>
-        <body style="font-family: Arial, sans-serif; padding: 20px; background-color: #f9f9f9;">
-            <div style="max-width: 600px; margin: 0 auto; background-color: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden;">
-                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center;">
-                    <h1 style="color: white; margin: 0; font-size: 28px;">🎮 Wielka Studencka Batalia</h1>
+        <body style="margin: 0; padding: 24px 12px; background-color: #879bce; color: #111111; font-family: Arial, sans-serif;">
+            <div style="max-width: 600px; margin: 0 auto; background-color: #ede2ff; border: 4px solid #000000; box-shadow: 8px 8px 0 #000000;">
+                <div style="padding: 24px 20px; background-color: #c8a5ff; border-bottom: 4px solid #000000; text-align: center;">
+                    <p style="margin: 0 0 10px; color: #111111; font-family: 'Courier New', monospace; font-size: 12px; font-weight: bold; letter-spacing: 2px;">WIADOMOŚĆ SYSTEMOWA</p>
+                    <h1 style="margin: 0; color: #111111; font-family: 'Courier New', monospace; font-size: 24px; line-height: 1.3;">🎮 Wielka Studencka Batalia</h1>
                 </div>
-                <div style="padding: 30px;">
-                    <h2 style="color: #333; margin-top: 0;">Resetowanie hasła</h2>
-                    <p style="color: #666; line-height: 1.6;">Otrzymałeś tę wiadomość, ponieważ zażądano zresetowania hasła do Twojego konta.</p>
-                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 25px; border-radius: 10px; text-align: center; margin: 25px 0;">
-                        <p style="color: white; margin: 0 0 10px 0; font-size: 14px;">Twój kod resetowania:</p>
-                        <div style="background-color: white; border-radius: 8px; padding: 15px; display: inline-block;">
-                            <h1 style="margin: 0; font-size: 42px; letter-spacing: 8px; color: #667eea; font-weight: bold;">{reset_token}</h1>
+                <div style="padding: 28px 24px;">
+                    <h2 style="margin: 0 0 14px; color: #111111; font-family: 'Courier New', monospace; font-size: 22px;">Resetowanie hasła</h2>
+                    <p style="margin: 0; color: #333333; line-height: 1.6;">Otrzymałeś tę wiadomość, ponieważ zażądano zresetowania hasła do Twojego konta.</p>
+                    <div style="padding: 22px 16px; background-color: #879bce; border: 3px solid #000000; box-shadow: 4px 4px 0 #000000; text-align: center; margin: 24px 4px;">
+                        <p style="margin: 0 0 12px; color: #111111; font-family: 'Courier New', monospace; font-size: 14px; font-weight: bold;">TWÓJ KOD RESETOWANIA</p>
+                        <div style="padding: 12px 16px; display: inline-block; background-color: #ffffff; border: 3px solid #000000; box-shadow: 3px 3px 0 #000000;">
+                            <span style="color: #3d2780; font-family: 'Courier New', monospace; font-size: 38px; font-weight: bold; letter-spacing: 8px;">{reset_token}</span>
                         </div>
                     </div>
-                    <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; border-radius: 4px;">
-                        <p style="margin: 0; color: #856404;"><strong>⏰ Kod jest ważny przez 15 minut.</strong></p>
+                    <div style="padding: 14px 16px; background-color: #fff3cd; border: 3px solid #000000; box-shadow: 3px 3px 0 #000000; margin: 22px 4px;">
+                        <p style="margin: 0; color: #5c4600; line-height: 1.5;"><strong>⏰ Kod jest ważny przez 15 minut.</strong></p>
                     </div>
-                    <p style="color: #666; line-height: 1.6;">Wpisz ten kod w formularzu resetowania hasła, aby ustawić nowe hasło.</p>
+                    <p style="margin: 0; color: #333333; line-height: 1.6;">Wpisz ten kod w formularzu resetowania hasła, aby ustawić nowe hasło.</p>
                 </div>
-                <div style="background-color: #f8f9fa; padding: 20px; text-align: center; border-top: 1px solid #dee2e6;">
-                    <p style="font-size: 12px; color: #999; margin: 0;">Jeśli nie prosiłeś o reset hasła, zignoruj tę wiadomość.</p>
+                <div style="padding: 18px 20px; background-color: #d7c3f5; border-top: 4px solid #000000; text-align: center;">
+                    <p style="margin: 0; color: #333333; font-size: 12px; line-height: 1.5;">Jeśli nie prosiłeś o reset hasła, zignoruj tę wiadomość.</p>
                 </div>
             </div>
         </body>
