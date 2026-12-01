@@ -540,7 +540,7 @@ strong{
     .zmien-wyglad-btn{
         width: min(100%, 280px);
         min-height: 44px;
-        font-size: clamp(9px, 2.8vw, 11px);
+        font-size: clamp(12px, 3.2vw, 14px);
     }
     .right-section{
         width: 100%;
@@ -583,7 +583,7 @@ strong{
     .stat{
         align-items: center;
         gap: 12px;
-        font-size: clamp(9px, 2.7vw, 11px);
+        font-size: clamp(12px, 3.2vw, 14px);
         line-height: 1.5;
     }
     .stat-value{
@@ -593,7 +593,7 @@ strong{
     .save-profile-btn,
     .cancel-btn{
         min-height: 44px;
-        font-size: clamp(9px, 2.7vw, 11px);
+        font-size: clamp(12px, 3.2vw, 14px);
         line-height: 1.5;
     }
     #profile-form .form-group label{
@@ -614,7 +614,7 @@ strong{
     .form-buttons .save-profile-btn,
     .form-buttons .cancel-btn{
         width: auto;
-        font-size: clamp(8px, 2.4vw, 11px);
+        font-size: clamp(12px, 3.2vw, 14px);
     }
     .modal-buttons{
         flex-direction: row;
@@ -631,12 +631,12 @@ strong{
         width: 100%;
         min-width: 0;
         min-height: 44px;
-        font-size: 10px;
+        font-size: clamp(12px, 3.2vw, 14px);
     }
     .profile-edit-footer .delete-account-btn{
         min-height:44px;
         padding:12px;
-        font-size:clamp(9px, 2.7vw, 11px);
+        font-size:clamp(12px, 3.2vw, 14px);
         line-height:1.5;
     }
     .modal{
