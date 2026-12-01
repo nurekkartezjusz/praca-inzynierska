@@ -556,6 +556,15 @@ strong{
     .profile-tab-panel{
         min-height:0;
     }
+    #edit-panel{
+        justify-content:flex-start;
+    }
+    #edit-panel .profile-danger-zone{
+        margin-top:12px;
+    }
+    #edit-panel .profile-danger-title{
+        margin-top:12px;
+    }
     .profile-tab{
         padding:8px;
         font-size:clamp(6px, 1.8vw, 8px);
