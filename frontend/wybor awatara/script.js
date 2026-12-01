@@ -163,3 +163,15 @@ async function startGame() {
         showError('Błąd połączenia z serwerem');
     }
 }
+
+document.addEventListener('click', function (event) {
+    const element = event.target.closest('[data-action]');
+    if (!element) return;
+    const action = element.dataset.action;
+    const arg = element.dataset.arg;
+    if (action === 'navigate') {
+        window.location.href = arg;
+    } else if (typeof window[action] === 'function') {
+        window[action](arg);
+    }
+});

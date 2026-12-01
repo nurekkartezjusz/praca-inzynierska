@@ -32,9 +32,10 @@ function showToast(message, type = 'info', title = null, duration = 4000) {
             ${title || defaultTitles[type] ? `<div class="toast-title">${title || defaultTitles[type]}</div>` : ''}
             <div class="toast-message">${message}</div>
         </div>
-        <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+        <button class="toast-close" type="button">×</button>
     `;
-    
+
+    toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
     container.appendChild(toast);
     
     // Animacja pojawienia się

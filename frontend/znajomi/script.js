@@ -350,37 +350,47 @@ async function loadFriends() {
 }
 
 // Stwórz kartę użytkownika
+function escapeAttr(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
 function createUserCard(user, type, friendIndex) {
     let actions = '';
     let status = '';
+    const uname = escapeAttr(user.username);
 
     if (type === 'search') {
         switch (user.friendship_status) {
             case 'none':
-                actions = `<button class="btn-success" onclick="sendFriendRequest('${user.username}')">Dodaj do znajomych</button>`;
+                actions = `<button class="btn-success" data-action="sendFriendRequest" data-username="${uname}">Dodaj do znajomych</button>`;
                 break;
             case 'pending_sent':
                 status = '<span class="status pending">Wysłano zaproszenie</span>';
                 break;
             case 'pending_received':
                 actions = `
-                    <button class="btn-success" onclick="acceptFriendRequest(${user.friendship_id})">Zaakceptuj</button>
-                    <button class="btn-danger-small" onclick="rejectFriendRequest(${user.friendship_id})">Odrzuć</button>
+                    <button class="btn-success" data-action="acceptFriendRequest" data-id="${user.friendship_id}">Zaakceptuj</button>
+                    <button class="btn-danger-small" data-action="rejectFriendRequest" data-id="${user.friendship_id}">Odrzuć</button>
                 `;
                 break;
             case 'friends':
-                actions = `<button class="btn-danger-small" onclick="removeFriend(${user.friendship_id}, '${user.username}')">Usuń</button>`;
+                actions = `<button class="btn-danger-small" data-action="removeFriend" data-id="${user.friendship_id}" data-username="${uname}">Usuń</button>`;
                 break;
         }
     } else if (type === 'request') {
         actions = `
-            <button class="btn-success" onclick="acceptFriendRequest(${user.friendship_id})">Zaakceptuj</button>
-            <button class="btn-danger-small" onclick="rejectFriendRequest(${user.friendship_id})">Odrzuć</button>
+            <button class="btn-success" data-action="acceptFriendRequest" data-id="${user.friendship_id}">Zaakceptuj</button>
+            <button class="btn-danger-small" data-action="rejectFriendRequest" data-id="${user.friendship_id}">Odrzuć</button>
         `;
     } else if (type === 'friend') {
         actions = `
-            <button class="btn-invite-game" onclick="inviteToGame('${user.username}')">Zaproś do gry</button>
-            <button class="btn-danger-small" onclick="removeFriend(${user.friendship_id}, '${user.username}')">Usuń</button>
+            <button class="btn-invite-game" data-action="inviteToGame" data-username="${uname}">Zaproś do gry</button>
+            <button class="btn-danger-small" data-action="removeFriend" data-id="${user.friendship_id}" data-username="${uname}">Usuń</button>
         `;
     }
 
@@ -621,8 +631,8 @@ async function loadGameInvitations() {
                         </div>
                     </div>
                     <div class="user-actions">
-                        <button class="btn-success" onclick="acceptGameInvitation(${inv.id}, '${inv.game_type}')">Zagraj</button>
-                        <button class="btn-danger-small" onclick="declineGameInvitation(${inv.id})">Odrzuć</button>
+                        <button class="btn-success" data-action="acceptGameInvitation" data-id="${inv.id}" data-game="${escapeAttr(inv.game_type)}">Zagraj</button>
+                        <button class="btn-danger-small" data-action="declineGameInvitation" data-id="${inv.id}">Odrzuć</button>
                     </div>
                 </div>
             `;
@@ -778,3 +788,73 @@ window.onclick = function(event) {
         closeGameModal();
     }
 };
+
+function switchFriendsTab(tabName, focusTab) {
+    document.querySelectorAll('.friends-tab').forEach(function(tab) {
+        var isSelected = tab.dataset.friendsTab === tabName;
+        tab.setAttribute('aria-selected', String(isSelected));
+        tab.tabIndex = isSelected ? 0 : -1;
+        if (isSelected && focusTab) tab.focus();
+    });
+    document.querySelectorAll('.friends-panel').forEach(function(panel) {
+        var isActive = panel.id === tabName + '-panel';
+        panel.classList.toggle('is-active', isActive);
+        panel.setAttribute('aria-hidden', String(!isActive));
+        if (isActive) panel.removeAttribute('inert');
+        else panel.setAttribute('inert', '');
+    });
+}
+
+document.querySelectorAll('.friends-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+        switchFriendsTab(tab.dataset.friendsTab, false);
+    });
+    tab.addEventListener('keydown', function(event) {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        switchFriendsTab(tab.dataset.friendsTab === 'friends' ? 'discover' : 'friends', true);
+    });
+});
+
+function toggleNavigation(forceOpen) {
+    const toggle = document.querySelector('.nav-toggle');
+    const menu = document.getElementById('mobile-navigation');
+    const backdrop = document.querySelector('.nav-backdrop');
+    const isOpen = forceOpen ?? toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.setAttribute('aria-label', isOpen ? 'Zamknij menu' : 'Otwórz menu');
+    menu.setAttribute('aria-hidden', String(!isOpen));
+    menu.classList.toggle('is-open', isOpen);
+    backdrop.classList.toggle('is-open', isOpen);
+    document.body.classList.toggle('nav-open', isOpen);
+    if (isOpen) menu.querySelector('a').focus();
+    else if (menu.contains(document.activeElement)) toggle.focus();
+}
+
+document.querySelectorAll('#mobile-navigation .nav-links a').forEach(function(link) {
+    link.addEventListener('click', function() { toggleNavigation(false); });
+});
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && document.querySelector('.nav-toggle').getAttribute('aria-expanded') === 'true') {
+        toggleNavigation(false);
+    }
+});
+
+document.querySelector('.nav-backdrop').addEventListener('click', function() {
+    toggleNavigation(false);
+});
+
+// Obsługa przycisków z data-action (także tych tworzonych dynamicznie w script.js)
+document.addEventListener('click', function(event) {
+    const element = event.target.closest('[data-action]');
+    if (!element) return;
+
+    const data = element.dataset;
+    if (typeof window[data.action] !== 'function') return;
+
+    const args = [];
+    if (data.id !== undefined) args.push(Number(data.id));
+    if (data.username !== undefined) args.push(data.username);
+    if (data.game !== undefined) args.push(data.game);
+    window[data.action](...args);
+});

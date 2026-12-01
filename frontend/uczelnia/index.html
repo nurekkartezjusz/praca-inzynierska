@@ -19,7 +19,7 @@
 <body class="responsive-nav">
     <header class="topbar">
         <nav class="nav">
-            <button class="nav-toggle" type="button" aria-label="Otwórz menu" aria-controls="mobile-navigation" aria-expanded="false" onclick="toggleNavigation()">
+            <button class="nav-toggle" type="button" aria-label="Otwórz menu" aria-controls="mobile-navigation" aria-expanded="false" data-action="toggleNavigation">
                 <span></span><span></span><span></span>
             </button>
             <div class="nav-left" id="mobile-navigation" aria-hidden="false">
@@ -38,7 +38,7 @@
                             <img src="/images/en.png" alt="" class="lang-btn"> English
                         </button>
                     </div>
-                    <button class="nav-logout" type="button" onclick="logout()">
+                    <button class="nav-logout" type="button" data-action="logout">
                         <img src="/images/power-off.png" alt=""> Wyloguj
                     </button>
                 </div>
@@ -46,15 +46,15 @@
             <div class="nav-right">
                 <img src="/images/pl.png" alt="PL" class="lang-btn" data-lang="pl">
                 <img src="/images/en.png" alt="EN" class="lang-btn" data-lang="en">
-                <img src="/images/power-off.png" alt="logout" id="user-profile" class="profile" onclick="toggleMenu()" id="profile-icon">
+                <img src="/images/power-off.png" alt="logout" id="user-profile" class="profile" data-action="toggleMenu">
                 <div id="profile-icon"></div>
                 <div id="profile-menu" class="menu">
                     <div id="profile-email" class="menu-email"></div>
-                    <button onclick="logout()">Wyloguj</button>
+                    <button data-action="logout">Wyloguj</button>
                 </div>
             </div>
         </nav>
-        <button class="nav-backdrop" type="button" aria-label="Zamknij menu" onclick="toggleNavigation(false)"></button>
+        <button class="nav-backdrop" type="button" aria-label="Zamknij menu"></button>
     </header>
     <div class="background"></div>
     <div class="info">
@@ -392,58 +392,10 @@
         </section>
     </div>
     <div class="actions">
-        <button onclick="window.location.href='/'" class="menu-btn">Powrót</button>
+        <button data-action="navigate" data-arg="/" class="menu-btn">Powrót</button>
     </div>
-    <script>
-        const tabs = document.querySelectorAll('.info-tab');
-        const panels = document.querySelectorAll('.info-tab-panel');
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const selectedTab = tab.dataset.tab;
-                tabs.forEach(item => {
-                    item.classList.remove('is-active');
-                });
-                panels.forEach(panel => {
-                    panel.classList.remove('is-active');
-                });
-                tab.classList.add('is-active');
-                document
-                    .getElementById(selectedTab + '-panel')
-                    .classList.add('is-active');
-            });
-        });
-    </script>
+    
+    <script src="script.js"></script>    
     <script src="/js/profile-menu.js"></script>
-    <script>
-        function toggleNavigation(forceOpen) {
-            const toggle = document.querySelector('.nav-toggle');
-            const menu = document.getElementById('mobile-navigation');
-            const backdrop = document.querySelector('.nav-backdrop');
-            const isOpen = forceOpen ?? toggle.getAttribute('aria-expanded') !== 'true';
-            toggle.setAttribute('aria-expanded', String(isOpen));
-            toggle.setAttribute('aria-label', isOpen ? 'Zamknij menu' : 'Otwórz menu');
-            menu.setAttribute('aria-hidden', String(!isOpen));
-            menu.classList.toggle('is-open', isOpen);
-            backdrop.classList.toggle('is-open', isOpen);
-            document.body.classList.toggle('nav-open', isOpen);
-            if (isOpen) menu.querySelector('a').focus();
-            else if (menu.contains(document.activeElement)) toggle.focus();
-        }
-
-        document.querySelectorAll('#mobile-navigation .nav-links a').forEach(function(link) {
-            link.addEventListener('click', function() { toggleNavigation(false); });
-        });
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape' && document.querySelector('.nav-toggle').getAttribute('aria-expanded') === 'true') {
-                toggleNavigation(false);
-            }
-        });
-
-        function logout() {
-            localStorage.removeItem('access_token');
-            localStorage.removeItem('user_email');
-            window.location.href = '/logowanie/';
-        }
-    </script>
 </body>
 </html>

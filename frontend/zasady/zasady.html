@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="going-back">
-    <a href="../plansza/index.html" onclick="window.close(); return false;">Powrót</a>
+    <a href="/" id="back-link">Powrót</a>
 </div>
 <div class="book">
     <div class="paper cover" id="p1">
@@ -31,19 +31,19 @@
         <div class="front">
             <div class="page left">
                 <h2>Spis treści</h2>
-                <p class="spis-item" onclick="goToPage(2)" ">
+                <p class="spis-item" data-action="goToPage" data-arg="2">
                     1. Wstęp
                 </p>
-                <p class="spis-item" onclick="goToPage(3)" ">
+                <p class="spis-item" data-action="goToPage" data-arg="3">
                     2. O grze
                 </p>
-                <p class="spis-item" onclick="goToPage(4)" ">
+                <p class="spis-item" data-action="goToPage" data-arg="4">
                     3. Zasoby
                 </p>
-                <p class="spis-item" onclick="goToPage(5)" ">
+                <p class="spis-item" data-action="goToPage" data-arg="5">
                     4. Reguły rozgrywki
                 </p>
-                <p class="spis-item" onclick="goToPage(6)" ">
+                <p class="spis-item" data-action="goToPage" data-arg="6">
                     5. Klasy
                 </p>
             </div>
@@ -59,7 +59,7 @@
                 <h2>Witaj w Wielkiej Studenckiej Batalii!</h2>
                 <p>Ta książka zawiera zasady oraz wyjaśnienia gry. <br> Przeczytaj uważnie, aby zrozumieć mechanikę i cieszyć się rozgrywką od pierwszej rundy.</p>
             </div>
-            <p class="powrot" onclick="goToPage(1)">
+                            <p class="powrot" data-action="goToPage" data-arg="1">
                 ⬅ Powrót
             </p>
         </div>
@@ -76,7 +76,7 @@
                 <p>Ich zebranie oraz odbycie 2 razy praktyk będzie równoznaczne z ukończeniem studiów.</p>
                 <p>Po ukończeniu gry gracz otrzymuje tytuł inżyniera lub licencjata.</p>
             </div>
-            <p class="powrot" onclick="goToPage(1)">
+                            <p class="powrot" data-action="goToPage" data-arg="1">
                 ⬅ Powrót
             </p>
         </div>
@@ -97,7 +97,7 @@
                 <img src="img/krysztal.png" alt="kryształki" class="zasoby">
                 <p>pełnią kluczową rolę w przejściu rozgrywki. Bez nich uczestnik nie będzie mógł przechodzić na kolejne piętra. Za poprawne odpowiedzi na pytania gracz otrzymuje kryształki.</p>
             </div>
-            <p class="powrot" onclick="goToPage(1)">
+                            <p class="powrot" data-action="goToPage" data-arg="1">
                 ⬅ Powrót
             </p>
         </div>
@@ -124,7 +124,7 @@
                     </ul>
                 </p>
             </div>
-            <p class="powrot" onclick="goToPage(1)">
+                                    <p class="powrot" data-action="goToPage" data-arg="1">
                 ⬅ Powrót
             </p>
         </div>
@@ -147,7 +147,7 @@
                 <p>&nbsp;&nbsp;&nbsp;<img class="stat-img" src="../plansza/img/brain.png" alt="wisdom" title="Mądrość">: 2 </p>
                 <p>&nbsp;&nbsp;&nbsp;<img class="stat-img" src="/zasady/img/monetka.png" alt="coin" title="Monetka">: 3 </p>
             </div>
-            <p class="powrot" onclick="goToPage(1)">
+                            <p class="powrot" data-action="goToPage" data-arg="1">
                 ⬅ Powrót
             </p>
         </div>
@@ -170,7 +170,7 @@
                 <p>&nbsp;&nbsp;&nbsp;<img class="stat-img" src="../plansza/img/brain.png" alt="wisdom" title="Mądrość">: 5 </p>
                 <p>&nbsp;&nbsp;&nbsp;<img class="stat-img" src="/zasady/img/monetka.png" alt="coin" title="Monetka">: 0 </p>
             </div>
-            <p class="powrot" onclick="goToPage(1)">
+                            <p class="powrot" data-action="goToPage" data-arg="1">
                 ⬅ Powrót
             </p>
         </div>
@@ -193,7 +193,7 @@
                 <p>&nbsp;&nbsp;&nbsp;<img class="stat-img" src="../plansza/img/brain.png" alt="wisdom" title="Mądrość">: 3 </p>
                 <p>&nbsp;&nbsp;&nbsp;<img class="stat-img" src="/zasady/img/monetka.png" alt="coin" title="Monetka">: 1 </p>
             </div>
-            <p class="powrot" onclick="goToPage(1)">
+                            <p class="powrot" data-action="goToPage" data-arg="1">
                 ⬅ Powrót
             </p>
         </div>
@@ -218,8 +218,8 @@
     </div>
 </div>
 <div class="buttons">
-    <button onclick="prevPage()">⬅</button>
-    <button onclick="nextPage()">➡</button>
+    <button data-action="prevPage">⬅</button>
+    <button data-action="nextPage">➡</button>
 </div>
     <script src="script.js"></script>
 </body>

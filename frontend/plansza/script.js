@@ -815,7 +815,7 @@ function openFriendPicker() {
             list.innerHTML = friends.map(function(f) {
                 var safe = escapeHtml(f.username);
                 return '<div class="fp-item"><span class="fp-username">' + safe +
-                    '</span><button class="fp-invite-btn" onclick="inviteFriend(\'' + safe + '\')">Zaproś</button></div>';
+                    '</span><button class="fp-invite-btn" data-action="inviteFriend" data-arg="' + safe + '">Zaproś</button></div>';
             }).join('');
         }
     })

@@ -80,3 +80,16 @@ function goToPage(target) {
     step();
 }
 updateBookState();
+
+document.addEventListener("click", function (event) {
+    const element = event.target.closest("[data-action]");
+    if (!element) return;
+    const action = element.dataset.action;
+    if (action === "goToPage") {
+        goToPage(Number(element.dataset.arg));
+    } else if (action === "nextPage") {
+        nextPage();
+    } else if (action === "prevPage") {
+        prevPage();
+    }
+});

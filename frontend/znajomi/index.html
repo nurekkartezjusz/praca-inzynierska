@@ -19,7 +19,7 @@
 <body class="responsive-nav">
     <header class="topbar">
         <nav class="nav">
-            <button class="nav-toggle" type="button" aria-label="Otwórz menu" aria-controls="mobile-navigation" aria-expanded="false" onclick="toggleNavigation()">
+            <button class="nav-toggle" type="button" aria-label="Otwórz menu" aria-controls="mobile-navigation" aria-expanded="false" data-action="toggleNavigation">
                 <span></span><span></span><span></span>
             </button>
             <div class="nav-left" id="mobile-navigation" aria-hidden="false">
@@ -38,7 +38,7 @@
                             <img src="/images/en.png" alt="" class="lang-btn"> English
                         </button>
                     </div>
-                    <button class="nav-logout" type="button" onclick="logout()">
+                    <button class="nav-logout" type="button" data-action="logout">
                         <img src="/images/power-off.png" alt=""> Wyloguj
                     </button>
                 </div>
@@ -46,15 +46,15 @@
             <div class="nav-right">
                 <img src="/images/pl.png" alt="PL" class="lang-btn" data-lang="pl">
                 <img src="/images/en.png" alt="EN" class="lang-btn" data-lang="en">
-                <img src="/images/power-off.png" alt="logout" id="user-profile" class="profile" onclick="toggleMenu()" id="profile-icon">
+                <img src="/images/power-off.png" alt="logout" id="user-profile" class="profile" data-action="toggleMenu">
                 <div id="profile-icon"></div>
                 <div id="profile-menu" class="menu">
                     <div id="profile-email" class="menu-email"></div>
-                    <button onclick="logout()">Wyloguj</button>
+                    <button data-action="logout">Wyloguj</button>
                 </div>
             </div>
         </nav>
-        <button class="nav-backdrop" type="button" aria-label="Zamknij menu" onclick="toggleNavigation(false)"></button>
+        <button class="nav-backdrop" type="button" aria-label="Zamknij menu"></button>
     </header>
     <main class="app">
         <div class="profile-card">
@@ -95,7 +95,7 @@
                                 <h2>Szukaj użytkowników</h2>
                                 <div class="search-box">
                                     <input type="text" id="searchInput" placeholder="Wpisz nazwę użytkownika...">
-                                    <button type="button" onclick="searchUsers()">Szukaj</button>
+                                    <button type="button" data-action="searchUsers">Szukaj</button>
                                 </div>
                                 <div id="searchResults" class="user-list"></div>
                             </div>
@@ -119,12 +119,12 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h2>Wybierz grę</h2>
-                <span class="close" onclick="closeGameModal()">&times;</span>
+                <span class="close" data-action="closeGameModal">&times;</span>
             </div>
             <div class="modal-body">
                 <p>Do jakiej gry chcesz zaprosić <strong id="invitedUsername"></strong>?</p>
                 <div class="game-options">
-                    <div class="game-card" onclick="selectGame('wielka-studencka-batalla')">
+                    <div class="game-card" data-action="selectGame" data-game="wielka-studencka-batalla">
                         <div class="game-icon"></div>
                         <div class="game-name">Wielka Studencka Batalla</div>
                     </div>
@@ -137,57 +137,5 @@
     <script src="../js/toast.js"></script>
     <script src="../js/profile-menu.js"></script>
     <script src="script.js"></script>
-    <script>
-        function switchFriendsTab(tabName, focusTab) {
-            document.querySelectorAll('.friends-tab').forEach(function(tab) {
-                var isSelected = tab.dataset.friendsTab === tabName;
-                tab.setAttribute('aria-selected', String(isSelected));
-                tab.tabIndex = isSelected ? 0 : -1;
-                if (isSelected && focusTab) tab.focus();
-            });
-            document.querySelectorAll('.friends-panel').forEach(function(panel) {
-                var isActive = panel.id === tabName + '-panel';
-                panel.classList.toggle('is-active', isActive);
-                panel.setAttribute('aria-hidden', String(!isActive));
-                if (isActive) panel.removeAttribute('inert');
-                else panel.setAttribute('inert', '');
-            });
-        }
-
-        document.querySelectorAll('.friends-tab').forEach(function(tab) {
-            tab.addEventListener('click', function() {
-                switchFriendsTab(tab.dataset.friendsTab, false);
-            });
-            tab.addEventListener('keydown', function(event) {
-                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-                event.preventDefault();
-                switchFriendsTab(tab.dataset.friendsTab === 'friends' ? 'discover' : 'friends', true);
-            });
-        });
-
-        function toggleNavigation(forceOpen) {
-            const toggle = document.querySelector('.nav-toggle');
-            const menu = document.getElementById('mobile-navigation');
-            const backdrop = document.querySelector('.nav-backdrop');
-            const isOpen = forceOpen ?? toggle.getAttribute('aria-expanded') !== 'true';
-            toggle.setAttribute('aria-expanded', String(isOpen));
-            toggle.setAttribute('aria-label', isOpen ? 'Zamknij menu' : 'Otwórz menu');
-            menu.setAttribute('aria-hidden', String(!isOpen));
-            menu.classList.toggle('is-open', isOpen);
-            backdrop.classList.toggle('is-open', isOpen);
-            document.body.classList.toggle('nav-open', isOpen);
-            if (isOpen) menu.querySelector('a').focus();
-            else if (menu.contains(document.activeElement)) toggle.focus();
-        }
-
-        document.querySelectorAll('#mobile-navigation .nav-links a').forEach(function(link) {
-            link.addEventListener('click', function() { toggleNavigation(false); });
-        });
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape' && document.querySelector('.nav-toggle').getAttribute('aria-expanded') === 'true') {
-                toggleNavigation(false);
-            }
-        });
-    </script>
 </body>
 </html>
