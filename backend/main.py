@@ -25,6 +25,13 @@ async def add_security_headers(request, call_next):
     )
     response.headers["Strict-Transport-Security"] = "max-age=31536000"
 
+    # API zwraca dane użytkownika (nie cache'ujemy), a pliki statyczne mają być
+    # za każdym razem sprawdzane (ETag), żeby przeglądarka nie trzymała starych skryptów.
+    if request.url.path.startswith("/api"):
+        response.headers["Cache-Control"] = "no-store"
+    else:
+        response.headers["Cache-Control"] = "no-cache"
+
     # Najpierw testuj CSP w trybie raportowania — nie blokuje zasobów strony.
     response.headers["Content-Security-Policy"] = (
     "default-src 'self'; "
@@ -33,6 +40,7 @@ async def add_security_headers(request, call_next):
     "font-src 'self' https://fonts.gstatic.com; "
     "object-src 'none'; "
     "base-uri 'self'; "
+    "form-action 'self'; "
     "frame-ancestors 'none'"
     )
     return response
