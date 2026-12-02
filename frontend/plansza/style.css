@@ -1545,3 +1545,91 @@ span.s-coi{
 .lobby-actions button { min-height: 40px; padding: 8px 12px; border: 2px solid #1e2940; background: #fff; color: #1e2940; font: inherit; cursor: pointer; }
 .lobby-actions button:disabled { opacity: .48; cursor: not-allowed; }
 .lobby-actions #lobby-start-btn:not(:disabled) { background: #bce6c3; }
+
+.game-chat[hidden] {
+    display: none;
+}
+
+.game-chat {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 600;
+    display: flex;
+    flex-direction: column;
+    width: min(320px, calc(100vw - 40px));
+    max-height: 300px;
+    padding: 12px;
+    box-sizing: border-box;
+    color: #fff;
+    background: rgba(20, 30, 80, 0.97);
+    border: 3px solid #000;
+    box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.15), 3px 3px 0 #000;
+    font-family: var(--font-secondary);
+}
+
+.game-chat-title {
+    margin: 0 0 8px;
+    font-family: var(--class-font);
+    font-size: 11px;
+}
+
+.game-chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 50px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+.game-chat-message {
+    padding: 6px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.game-chat-message-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+    color: #c9d8f0;
+    font-size: 11px;
+}
+
+.game-chat-message-content {
+    margin: 0;
+    font-size: 14px;
+}
+
+.game-chat-form {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.game-chat-form input {
+    min-width: 0;
+    flex: 1;
+    padding: 7px;
+}
+
+.game-chat-form button {
+    padding: 7px;
+    cursor: pointer;
+}
+
+.game-chat-status {
+    min-height: 14px;
+    margin: 4px 0 0;
+    color: #ffd166;
+    font-size: 11px;
+}
+
+@media (max-width: 600px) {
+    .game-chat {
+        left: 10px;
+        bottom: 10px;
+        width: min(280px, calc(100vw - 20px));
+    }
+}

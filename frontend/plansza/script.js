@@ -355,8 +355,15 @@ function connectWebSocket(invitationId) {
             }
             renderLobby();
             if (myClass) sendGameAction({ type: 'select_class', class: myClass });
+            var chatPanel = document.getElementById('game-chat');
+if (chatPanel) chatPanel.hidden = false;
         } else if (data.type === 'game_state') {
             mpEnqueueState(data);
+            } else if (data.type === 'chat_history') {
+    addChatHistory(data.messages);
+} else if (data.type === 'chat_message') {
+    addChatMessage(data);
+
         } else if (data.type === 'player_joined') {
             if (Array.isArray(data.players)) {
                 roomPlayers = data.players;
@@ -2210,3 +2217,110 @@ function showMsg(text) {
 }
 
 initializeBoardZoom();
+
+var chatMessagesById = new Map();
+
+function addChatHistory(messages) {
+    if (!Array.isArray(messages)) return;
+
+    messages.forEach(function(message) {
+        if (
+            message &&
+            Number.isInteger(message.id) &&
+            typeof message.username === 'string' &&
+            typeof message.content === 'string'
+        ) {
+            chatMessagesById.set(message.id, message);
+        }
+    });
+
+    renderChatMessages();
+}
+
+function addChatMessage(message) {
+    if (
+        !message ||
+        !Number.isInteger(message.id) ||
+        typeof message.username !== 'string' ||
+        typeof message.content !== 'string'
+    ) {
+        return;
+    }
+
+    chatMessagesById.set(message.id, message);
+    renderChatMessages();
+}
+
+function renderChatMessages() {
+    var container = document.getElementById('chat-messages');
+    if (!container) return;
+
+    var messages = Array.from(chatMessagesById.values())
+        .sort(function(a, b) { return a.id - b.id; })
+        .slice(-50);
+
+    chatMessagesById.clear();
+    messages.forEach(function(message) {
+        chatMessagesById.set(message.id, message);
+    });
+
+    container.textContent = '';
+
+    messages.forEach(function(message) {
+        var item = document.createElement('div');
+        item.className = 'game-chat-message';
+
+        var meta = document.createElement('div');
+        meta.className = 'game-chat-message-meta';
+
+        var username = document.createElement('strong');
+        username.textContent = message.username;
+
+        var time = document.createElement('time');
+        var date = new Date(message.created_at);
+        time.textContent = Number.isNaN(date.getTime())
+            ? ''
+            : date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        var content = document.createElement('p');
+        content.className = 'game-chat-message-content';
+        content.textContent = message.content;
+
+        meta.appendChild(username);
+        meta.appendChild(time);
+        item.appendChild(meta);
+        item.appendChild(content);
+        container.appendChild(item);
+    });
+
+    container.scrollTop = container.scrollHeight;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('game-chat-form');
+    var input = document.getElementById('chat-input');
+    var status = document.getElementById('chat-status');
+
+    if (!form || !input || !status) return;
+
+    form.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        var content = input.value.trim();
+
+        if (!content) return;
+
+        if (!isMultiplayer || !ws || ws.readyState !== WebSocket.OPEN) {
+            status.textContent = 'Brak połączenia z grą.';
+            return;
+        }
+
+        ws.send(JSON.stringify({
+            type: 'chat_send',
+            content: content
+        }));
+
+        input.value = '';
+        status.textContent = '';
+    });
+});

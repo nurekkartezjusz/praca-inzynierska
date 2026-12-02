@@ -572,6 +572,32 @@
     <div class="gp-msg" id="gp-msg"></div>
 </div>
 
+<aside class="game-chat" id="game-chat" hidden>
+    <h2 class="game-chat-title">Czat gry</h2>
+
+    <div
+        class="game-chat-messages"
+        id="chat-messages"
+        role="log"
+        aria-live="polite"
+        aria-label="Wiadomości czatu"
+    ></div>
+
+    <form class="game-chat-form" id="game-chat-form">
+        <input
+            id="chat-input"
+            type="text"
+            maxlength="500"
+            autocomplete="off"
+            placeholder="Napisz wiadomość..."
+            aria-label="Treść wiadomości"
+        />
+        <button type="submit">Wyślij</button>
+    </form>
+
+    <p class="game-chat-status" id="chat-status" aria-live="polite"></p>
+</aside>
+
 <!-- Modal Pytań -->
 <div class="custom-modal" id="quiz-modal" style="display:none;">
     <div class="custom-modal-content">

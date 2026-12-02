@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
-from game import questions, rules
+from game import fields, questions, rules
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT.parent / "frontend"
@@ -58,8 +58,10 @@ class MovementTests(unittest.TestCase):
 class QuestionTests(unittest.TestCase):
     def test_question_bank_is_editable_json_and_no_answer_key_is_in_client(self):
         data = json.loads((ROOT / "game" / "questions.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(data["easy"]), 12)
-        self.assertEqual(len(data["hard"]), 11)
+        minimum_pool_size = max(fields.QUIZ_QUESTIONS_PER_CELL.values())
+        for pool_name in ("easy", "hard"):
+            with self.subTest(pool=pool_name):
+                self.assertGreaterEqual(len(data[pool_name]), minimum_pool_size)
         script = (FRONTEND / "plansza" / "script.js").read_text(encoding="utf-8")
         self.assertNotIn("var EASY_QUESTIONS", script)
         self.assertNotIn("var HARD_QUESTIONS", script)

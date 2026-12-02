@@ -68,3 +68,28 @@ class GameSession(Base):
     resume_data = Column(JSONB, nullable=False, default=dict)
     version = Column(Integer, nullable=False, default=1)
     updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+
+    # backend/models.py
+# Dopisz na końcu pliku:
+
+class GameChatMessage(Base):
+    __tablename__ = "game_chat_messages"
+
+    id = Column(Integer, primary_key=True, index=True)
+    room_id = Column(
+        Integer,
+        ForeignKey("game_invitations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    sender_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    content = Column(String(500), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )

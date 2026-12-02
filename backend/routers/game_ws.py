@@ -10,7 +10,7 @@ from database import get_db
 from security import decode_token
 from game import bot, engine, rules, service
 from game.common import IllegalAction
-from models import GameInvitation, GameInvitationStatus, User, GameSession
+from models import GameChatMessage, GameInvitation, GameInvitationStatus, User, GameSession
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +25,7 @@ class GameRoom:
         self.last_class_selection: dict[int, dict] = {}
         # Akcje w jednym pokoju wykonują się po kolei
         self.lock = asyncio.Lock()
+        self.chat_last_sent_at: dict[int, float] = {}
 
     def add(self, user_id: int, websocket: WebSocket):
         self.connections[user_id] = websocket
@@ -60,6 +61,15 @@ class ConnectionManager:
 
 
 manager = ConnectionManager()
+
+def serialize_chat_message(message: GameChatMessage, username: str) -> dict:
+    return {
+        "id": message.id,
+        "sender_id": message.sender_id,
+        "username": username,
+        "content": message.content,
+        "created_at": message.created_at.isoformat(),
+    }
 
 
 def prepare_game_start(
@@ -193,6 +203,23 @@ async def websocket_game_endpoint(
         logger.info(f"Wysyłam system message do {user.username}: {system_message}")
         await websocket.send_json(system_message)
 
+        chat_rows = (
+            db.query(GameChatMessage, User.username)
+            .join(User, User.id == GameChatMessage.sender_id)
+            .filter(GameChatMessage.room_id == room_id)
+            .order_by(GameChatMessage.id.desc())
+            .limit(50)
+            .all()
+        )
+
+        await websocket.send_json({
+            "type": "chat_history",
+            "messages": [
+                serialize_chat_message(message, username)
+                for message, username in reversed(chat_rows)
+            ],
+        })
+
         if saved_session:
             await websocket.send_json(service.state_message(saved_session))
 
@@ -232,6 +259,59 @@ async def websocket_game_endpoint(
                 await websocket.close(code=1008)
                 break
             player_id = player_user_ids.index(user.id)
+
+            if message_type == "chat_send":
+                content = data.get("content")
+
+                if not isinstance(content, str):
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": "Treść wiadomości musi być tekstem.",
+                    })
+                    continue
+
+                content = content.strip()
+
+                if not content:
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": "Wiadomość nie może być pusta.",
+                    })
+                    continue
+
+                if len(content) > 500:
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": "Wiadomość może mieć maksymalnie 500 znaków.",
+                    })
+                    continue
+
+                now = asyncio.get_running_loop().time()
+                last_sent_at = room.chat_last_sent_at.get(user.id, 0.0)
+
+                if now - last_sent_at < 1.0:
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": "Odczekaj chwilę przed wysłaniem kolejnej wiadomości.",
+                    })
+                    continue
+
+                chat_message = GameChatMessage(
+                    room_id=room_id,
+                    sender_id=user.id,
+                    content=content,
+                )
+                db.add(chat_message)
+                db.commit()
+                db.refresh(chat_message)
+
+                room.chat_last_sent_at[user.id] = now
+
+                await room.broadcast({
+                    "type": "chat_message",
+                    **serialize_chat_message(chat_message, user.username),
+                })
+                continue
 
             if message_type == "select_class":
                 if data.get("class") not in rules.CLASS_STATS:
