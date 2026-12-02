@@ -251,6 +251,9 @@ var isMultiplayer          = false;
 var isBotGame              = false;
 var multiplayerInvitationId = null;
 var ws                      = null;
+var afkDisconnected = false;
+var afkReconnectRequested = false;
+var lastAfkGameFinished = false;
 var pendingGameActions      = [];
 var wsReconnectTimer        = null;
 var wsReconnectAttempt      = 0;
@@ -277,7 +280,21 @@ function isTokenExpired(token) {
     }
 }
 
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('afk-return-btn').addEventListener('click', function() {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'rejoin_game' }));
+            return;
+        }
+
+        afkDisconnected = false;
+        afkReconnectRequested = true;
+        connectWebSocket(multiplayerInvitationId);
+    });
+});
+
 function connectWebSocket(invitationId) {
+    if (afkDisconnected) return;
     var token = localStorage.getItem('access_token');
     if (!token) return;
 
@@ -288,15 +305,7 @@ function connectWebSocket(invitationId) {
         window.location.href = '../logowanie/index.html';
         return;
     }
-    
-    console.log('connectWebSocket called with invitationId=', invitationId);
-    isBotGame = false;
-    isMultiplayer = true;
-    multiplayerInvitationId = invitationId;
-    if (wsReconnectTimer) {
-        clearTimeout(wsReconnectTimer);
-        wsReconnectTimer = null;
-    }
+
 
     var protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
     var url = protocol + '://' + window.location.host + '/api/ws/game/' + invitationId + '?token=' + encodeURIComponent(token);
@@ -308,6 +317,10 @@ function connectWebSocket(invitationId) {
         console.log('WebSocket opened');
         if (ws !== socket) return;
         wsReconnectAttempt = 0;
+        if (afkReconnectRequested) {
+            afkReconnectRequested = false;
+            socket.send(JSON.stringify({ type: 'rejoin_game' }));
+        }
         if (myClass) sendGameAction({ type: 'select_class', class: myClass });
         while (pendingGameActions.length && socket.readyState === WebSocket.OPEN) {
             socket.send(pendingGameActions.shift());
@@ -357,12 +370,23 @@ function connectWebSocket(invitationId) {
             if (myClass) sendGameAction({ type: 'select_class', class: myClass });
             var chatPanel = document.getElementById('game-chat');
 if (chatPanel) chatPanel.hidden = false;
-        } else if (data.type === 'game_state') {
+                } else if (data.type === 'game_state') {
+            lastAfkGameFinished = Boolean(data.state.gameOver);
+            var me = data.state.players.find(function(player) {
+                return player.user_id === myUserId;
+            });
+            document.getElementById('afk-return-btn').hidden =
+                !(me && me.afk && !lastAfkGameFinished);
             mpEnqueueState(data);
-            } else if (data.type === 'chat_history') {
-    addChatHistory(data.messages);
-} else if (data.type === 'chat_message') {
-    addChatMessage(data);
+
+        } else if (data.type === 'rejoin_ok') {
+            document.getElementById('afk-return-btn').hidden = true;
+            showMsg('Wracasz do gry.');
+
+        } else if (data.type === 'chat_history') {
+            addChatHistory(data.messages);
+        } else if (data.type === 'chat_message') {
+            addChatMessage(data);
 
         } else if (data.type === 'player_joined') {
             if (Array.isArray(data.players)) {
@@ -390,6 +414,15 @@ if (chatPanel) chatPanel.hidden = false;
         if (ws !== socket) return;
         console.log('Rozłączono z serwerem gier. Kod: ' + event.code);
         ws = null;
+
+        if (event.code === 4001) {
+            afkDisconnected = true;
+            pendingGameActions.length = 0;
+            document.getElementById('afk-return-btn').hidden = lastAfkGameFinished;
+            showMsg('Rozłączono Cię z powodu braku aktywności.');
+            return;
+        }
+
         scheduleGameReconnect(invitationId);
     };
 
@@ -399,6 +432,7 @@ if (chatPanel) chatPanel.hidden = false;
 }
 
 function scheduleGameReconnect(invitationId) {
+    if (afkDisconnected) return;
     if (!isMultiplayer || wsReconnectTimer) return;
     var delay = Math.min(15000, 1000 * Math.pow(2, Math.min(wsReconnectAttempt, 4)));
     wsReconnectAttempt++;
@@ -410,6 +444,7 @@ function scheduleGameReconnect(invitationId) {
 }
 
 function sendGameAction(payload) {
+    if (afkDisconnected) return false;
     console.log(`sendGameAction called:`, payload);
     var action = Object.assign({}, payload, {
         username: myUsername || localStorage.getItem('user_username') || 'Bez nazwy'

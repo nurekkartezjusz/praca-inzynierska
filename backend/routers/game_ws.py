@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
-from database import get_db
+from database import SessionLocal, get_db
 from security import decode_token
 from game import bot, engine, rules, service
 from game.common import IllegalAction
@@ -61,6 +61,62 @@ class ConnectionManager:
 
 
 manager = ConnectionManager()
+
+async def check_afk_room(room_id: int) -> None:
+    while True:
+        room = manager.rooms.get(room_id)
+
+        if room is None:
+            with SessionLocal() as db:
+                service.expire_turn_if_due(db, room_id)
+            return
+
+        async with room.lock:
+            if manager.rooms.get(room_id) is not room:
+                continue
+
+            with SessionLocal() as db:
+                result = service.expire_turn_if_due(db, room_id)
+                if result is None:
+                    return
+
+                session, events = result
+                message = service.state_message(session, events)
+
+            await room.broadcast(message)
+
+            for event in events:
+                if event.get("type") == "player_afk":
+                    player = message["state"]["players"][event["player_id"]]
+                    player_ws = room.connections.get(player["user_id"])
+
+                    if player_ws is not None:
+                        try:
+                            await player_ws.close(code=4001, reason="AFK")
+                        except (RuntimeError, WebSocketDisconnect):
+                            logger.exception(
+                                "Błąd rozłączania gracza AFK %s", player["user_id"]
+                            )
+            return
+
+
+async def monitor_afk() -> None:
+    while True:
+        try:
+            with SessionLocal() as db:
+                rows = db.query(GameSession.invitation_id).filter(
+                    GameSession.status == "active"
+                ).all()
+
+            for (room_id,) in rows:
+                try:
+                    await check_afk_room(room_id)
+                except Exception:
+                    logger.exception("Błąd sprawdzania AFK w pokoju %s", room_id)
+        except Exception:
+            logger.exception("Błąd pobierania aktywnych gier")
+
+        await asyncio.sleep(2)
 
 def serialize_chat_message(message: GameChatMessage, username: str) -> dict:
     return {
@@ -259,6 +315,24 @@ async def websocket_game_endpoint(
                 await websocket.close(code=1008)
                 break
             player_id = player_user_ids.index(user.id)
+
+            if message_type == "rejoin_game":
+                async with room.lock:
+                    try:
+                        result = service.restore_player_from_afk(db, room_id, user.id)
+                    except IllegalAction as error:
+                        await websocket.send_json({
+                            "type": "error",
+                            "message": str(error),
+                        })
+                        continue
+
+                    if result is not None:
+                        session, events = result
+                        await room.broadcast(service.state_message(session, events))
+
+                    await websocket.send_json({"type": "rejoin_ok"})
+                continue
 
             if message_type == "chat_send":
                 content = data.get("content")

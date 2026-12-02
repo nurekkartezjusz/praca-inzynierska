@@ -152,6 +152,39 @@ class BonusAndTurnTests(unittest.TestCase):
         with self.assertRaises(engine.IllegalAction):
             engine.apply(game.state, game.phase, {"type": "cheat"}, 0)
 
+class AfkTests(unittest.TestCase):
+    def test_two_players_awards_win(self):
+        game = make_game()
+        result = engine.expire_turn(game.state)
+
+        self.assertTrue(result.state["players"][0]["afk"])
+        self.assertEqual(result.state["winner_id"], 1)
+        self.assertEqual(result.phase, "finished")
+
+    def test_three_players_skips_afk(self):
+        game = make_game(("sportowiec", "madrala", "leniuch"))
+        result = engine.expire_turn(game.state)
+
+        self.assertEqual(result.state["turn"], 1)
+        self.assertEqual(result.phase, engine.AWAITING_ROLL)
+
+        result = engine.apply(
+            result.state, engine.TURN_RESOLUTION, {"type": "end_turn"}, 1
+        )
+        result = engine.apply(
+            result.state, engine.TURN_RESOLUTION, {"type": "end_turn"}, 2
+        )
+        self.assertEqual(result.state["turn"], 1)
+
+    def test_four_players_until_last_active(self):
+        game = make_game(("sportowiec", "madrala", "leniuch", "sportowiec"))
+
+        result = engine.expire_turn(game.state)
+        result = engine.expire_turn(result.state)
+        result = engine.expire_turn(result.state)
+
+        self.assertEqual(result.state["winner_id"], 3)
+        self.assertEqual(result.phase, "finished")
 
 if __name__ == "__main__":
     unittest.main()

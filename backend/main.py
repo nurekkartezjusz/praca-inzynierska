@@ -1,6 +1,7 @@
 import logging
+import asyncio
 from pathlib import Path
-
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -12,7 +13,24 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
 
-app = FastAPI(title="Wielka Studencka Batalla", version="1.0.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    task = asyncio.create_task(game_ws.monitor_afk())
+    try:
+        yield
+    finally:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+
+
+app = FastAPI(
+    title="Wielka Studencka Batalla",
+    version="1.0.0",
+    lifespan=lifespan,
+)
 
 @app.middleware("http")
 async def add_security_headers(request, call_next):

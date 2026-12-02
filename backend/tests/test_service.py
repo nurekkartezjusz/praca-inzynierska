@@ -1,3 +1,4 @@
+import copy
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -72,6 +73,70 @@ class StateMessageTests(unittest.TestCase):
         self.assertEqual(service.state_message(session)["resume"], {})
 
 
+class AfkTimeoutTests(unittest.TestCase):
+    def test_legacy_game_is_skipped_without_changing_it_or_repeated_warnings(self):
+        game = engine.new_game([
+            {"user_id": 11, "name": "a", "klass": "sportowiec"},
+            {"user_id": 22, "name": "b", "klass": "madrala"},
+            {"user_id": 33, "name": "c", "klass": "leniuch"},
+        ])
+        state = game.state
+        del state["turnNumber"]
+        for player in state["players"]:
+            del player["practicesCompleted"]
+            del player["afk"]
+        state["turn_deadline"] = "2000-01-01T00:00:00+00:00"
+        original = copy.deepcopy(state)
+        session = SimpleNamespace(state=state, phase=game.phase, resume_data={}, status="active", version=1)
+        db = mock.Mock()
+
+        with mock.patch.object(service, "get_session", return_value=session), mock.patch.object(
+            service.logger, "warning"
+        ) as warning:
+            self.assertIsNone(service.expire_turn_if_due(db, 100007))
+            self.assertIsNone(service.expire_turn_if_due(db, 100007))
+            warning.assert_called_once()
+        self.assertEqual(session.state, original)
+        self.assertEqual(session.version, 1)
+        db.commit.assert_not_called()
+
+    def test_game_without_deadline_is_not_started_by_monitor(self):
+        session = make_session()
+        original = copy.deepcopy(session.state)
+        db = mock.Mock()
+        with mock.patch.object(service, "get_session", return_value=session):
+            self.assertIsNone(service.expire_turn_if_due(db, 100008))
+        self.assertEqual(session.state, original)
+        self.assertEqual(session.version, 1)
+        db.commit.assert_not_called()
+
+    def test_incomplete_player_data_is_not_processed(self):
+        for field in ("practicesCompleted", "afk"):
+            with self.subTest(field=field):
+                session = make_session()
+                session.state["turn_deadline"] = "2000-01-01T00:00:00+00:00"
+                del session.state["players"][0][field]
+                original = copy.deepcopy(session.state)
+                db = mock.Mock()
+                with mock.patch.object(service, "get_session", return_value=session), mock.patch.object(
+                    service.logger, "warning"
+                ):
+                    self.assertIsNone(service.expire_turn_if_due(db, 100010))
+                self.assertEqual(session.state, original)
+                db.commit.assert_not_called()
+
+    def test_expired_current_game_is_processed(self):
+        session = make_session()
+        session.state["turn_deadline"] = "2000-01-01T00:00:00+00:00"
+        db = mock.Mock()
+        with mock.patch.object(service, "get_session", return_value=session):
+            saved, events = service.expire_turn_if_due(db, 100009)
+        self.assertEqual(saved.status, "finished")
+        self.assertEqual(saved.state["winner_id"], 1)
+        self.assertEqual(events[0]["type"], "player_afk")
+        db.commit.assert_called_once()
+
+
 class SummarizeResultsTests(unittest.TestCase):
     EMPTY = {
         "games_played": 0, "games_won": 0, "games_lost": 0, "win_rate": 0,
@@ -106,6 +171,16 @@ class SummarizeResultsTests(unittest.TestCase):
         ]
         stats = service.summarize_results(states, 11)
         self.assertEqual((stats["engineer_titles"], stats["bachelor_titles"]), (2, 1))
+
+    def test_afk_winner_counts_as_win_without_a_degree(self):
+        session = make_session()
+        session.state["turn"] = 1
+        state = engine.expire_turn(session.state).state
+
+        winner = service.summarize_results([state], 11)
+        loser = service.summarize_results([state], 22)
+        self.assertEqual((winner["games_won"], winner["engineer_titles"], winner["bachelor_titles"]), (1, 0, 0))
+        self.assertEqual((loser["games_won"], loser["games_lost"]), (0, 1))
 
     def test_most_chosen_class(self):
         states = [

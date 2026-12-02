@@ -8,6 +8,7 @@ from game.common import (
     AWAITING_FIELD_RESOLUTION,
     AWAITING_ROLL,
     AWAITING_START_BONUS,
+    FINISHED,
     TURN_RESOLUTION,
     IllegalAction,
     Result,
@@ -44,6 +45,7 @@ def new_game(players: list[dict]) -> Result:
             "boughtCrystalThisFloor": False,
             "hints": 0,
             "practicesCompleted": 0,
+            "afk": False,
         })
     state = {"players": state_players, "turn": 0, "turnNumber": 0, "rolled": False, "gameOver": False}
     return Result(state, AWAITING_ROLL)
@@ -130,10 +132,19 @@ def _claim_bonus(state, phase, resume, action, player, rng) -> Result:
     events = [{"type": "bonus_claimed", "player_id": player["id"], "bonus": action["bonus"]}]
     return Result(state, AWAITING_FIELD_RESOLUTION, events)
 
+def next_active_player(state: dict, current: int) -> int:
+    players = state["players"]
+
+    for offset in range(1, len(players) + 1):
+        index = (current + offset) % len(players)
+        if not players[index].get("afk", False):
+            return index
+
+    raise IllegalAction("Brak aktywnych graczy")
 
 def _end_turn(state, phase, resume, action, player, rng) -> Result:
     require_phase(phase, TURN_RESOLUTION)
-    state["turn"] = (state["turn"] + 1) % len(state["players"])
+    state["turn"] = next_active_player(state, state["turn"])
     state["turnNumber"] += 1
     state["rolled"] = False
     return Result(state, AWAITING_ROLL, [{"type": "turn_changed", "turn": state["turn"]}])
@@ -146,3 +157,35 @@ _HANDLERS = {
     **fields.HANDLERS,
 }
 ACTION_TYPES = frozenset(_HANDLERS)
+
+def expire_turn(state: dict) -> Result:
+    if state.get("gameOver"):
+        raise IllegalAction("Gra już się zakończyła")
+
+    state = copy.deepcopy(state)
+    current = state["turn"]
+    player = state["players"][current]
+
+    if player.get("afk", False):
+        raise IllegalAction("Gracz jest już nieaktywny")
+
+    player["afk"] = True
+    active = [p for p in state["players"] if not p.get("afk", False)]
+    events = [{"type": "player_afk", "player_id": current}]
+
+    if len(active) == 1:
+        state["gameOver"] = True
+        state["winner_id"] = active[0]["id"]
+        state["win_reason"] = "afk"
+        events.append({"type": "victory", "winner_id": active[0]["id"]})
+        return Result(state, FINISHED, events)
+
+    if not active:
+        raise IllegalAction("Brak aktywnych graczy")
+
+    state["turn"] = next_active_player(state, current)
+    state["turnNumber"] += 1
+    state["rolled"] = False
+    events.append({"type": "turn_changed", "turn": state["turn"]})
+
+    return Result(state, AWAITING_ROLL, events)

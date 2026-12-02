@@ -326,6 +326,17 @@ function mpSyncPhase(resume, allowAuto) {
             }
             break;
         case 'finished':
+            if (gameState.win_reason === 'afk') {
+                var afkWinner = gameState.players.find(function(player) {
+                    return player.id === gameState.winner_id;
+                });
+                if (afkWinner) {
+                    showMsg('Wygrywa ' + afkWinner.name + '. Pozostali gracze są AFK.');
+                } else {
+                    console.error('Nie znaleziono zwycięzcy gry AFK.');
+                }
+                break;
+            }
             var winner = gameState.players.find(function(player) { 
                 return getFloor(player.pos) === 1 && player.crystals >= 30 && player.practicesCompleted >= 2; 
             });
