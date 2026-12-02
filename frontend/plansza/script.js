@@ -2019,6 +2019,7 @@ function getMinBoardZoom(board, boardMap) {
 }
 
 function updateBoardCamera(boardMap) {
+    boardMap.classList.toggle('sala-backgrounds-visible', boardZoom >= 1.2);
     if (boardZoom === 1 && boardCameraX === 0 && boardCameraY === 0) {
         boardMap.style.removeProperty('transform');
         return;

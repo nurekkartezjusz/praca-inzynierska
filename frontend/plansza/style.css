@@ -252,9 +252,15 @@ body {
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
 }
 .sala{
-    background: #C9D8F0;
+    background-color: #C9D8F0;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     border: 2px solid #8FA4C0;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
+}
+.board-map.sala-backgrounds-visible .sala{
+    background-image: url("board_img/sala1.png");
 }
 .lazienka{
     background: #A7D8DE;
@@ -312,7 +318,7 @@ body {
     color: #282c32;
 }
 .sala:hover{
-    background: #8FA4C0;
+    background-color: #8FA4C0;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
     color: #282c32;
 }
