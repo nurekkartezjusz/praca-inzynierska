@@ -306,6 +306,13 @@ function connectWebSocket(invitationId) {
         return;
     }
 
+    isBotGame = false;
+    isMultiplayer = true;
+    multiplayerInvitationId = invitationId;
+    if (wsReconnectTimer) {
+        clearTimeout(wsReconnectTimer);
+        wsReconnectTimer = null;
+    }
 
     var protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
     var url = protocol + '://' + window.location.host + '/api/ws/game/' + invitationId + '?token=' + encodeURIComponent(token);

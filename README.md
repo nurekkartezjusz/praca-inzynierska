@@ -260,6 +260,11 @@ cd backend
 python -m unittest discover -s tests
 ```
 
+Testy połączenia multiplayer (Node.js 18+, uruchamiane z katalogu głównego w PowerShell):
+```powershell
+node --test frontend\plansza\tests\multiplayer_connection.test.js
+```
+
 ---
 
 ## 🗄️ Migracje bazy danych (Alembic)
