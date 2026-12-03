@@ -259,8 +259,8 @@ body {
     border: 2px solid #8FA4C0;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
 }
-.board-map.sala-backgrounds-visible .sala{
-    background-image: url("board_img/sala1.png");
+.board-map.room-backgrounds-visible .sala{
+    background-image: url("board_img/sala.png");
 }
 .lazienka{
     background: #A7D8DE;
@@ -269,8 +269,14 @@ body {
 }
 .aula{
     background: #FFF2CC;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     border: 2px solid #D6C48F;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
+}
+.board-map.room-backgrounds-visible .aula{
+    background-image: url("board_img/aula.png");
 }
 .dziekanat{
     background: #F9D5A7;
@@ -294,8 +300,14 @@ body {
 }
 .strefarelaksu{
     background: #D0E8D0;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     border: 2px solid #9AB99A;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
+}
+.board-map.room-backgrounds-visible .strefarelaksu{
+    background-image: url("board_img/strefa_relaksu.png");
 }
 .automaty{
     background: #F8C8DC;
@@ -328,7 +340,7 @@ body {
     color: #282c32;
 }
 .aula:hover{
-    background: #D6C48F;
+    background-color: #D6C48F;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
     color: #282c32;
 }
@@ -353,7 +365,7 @@ body {
     color: #282c32;
 }
 .strefarelaksu:hover{
-    background: #9AB99A;
+    background-color: #9AB99A;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
     color: #282c32;
 }
