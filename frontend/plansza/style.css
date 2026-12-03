@@ -264,8 +264,14 @@ body {
 }
 .lazienka{
     background: #A7D8DE;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     border: 2px solid #6BA8AE;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
+}
+.board-map.room-backgrounds-visible .lazienka{
+    background-image: url("board_img/lazienka.png");
 }
 .aula{
     background: #FFF2CC;
@@ -285,8 +291,14 @@ body {
 }
 .praktyki{
     background: #D5E8D4;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     border: 2px solid #9EB79C;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
+}
+.board-map.room-backgrounds-visible .praktyki{
+    background-image: url("board_img/praktyki.png");
 }
 .szansa{
     background: #EAD1DC;
@@ -335,7 +347,7 @@ body {
     color: #282c32;
 }
 .lazienka:hover{
-    background: #6BA8AE;
+    background-color: #6BA8AE;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
     color: #282c32;
 }
@@ -350,7 +362,7 @@ body {
     color: #282c32;
 }
 .praktyki:hover{
-    background: #9EB79C;
+    background-color: #9EB79C;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
     color: #282c32;
 }
