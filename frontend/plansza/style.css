@@ -710,6 +710,8 @@ body {
     cursor: pointer;
     transition: all 0.3s ease;
     color: #26292c;
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: 10px;
 }
 .menu-btn:hover{
     transform: translateY(-2px);
