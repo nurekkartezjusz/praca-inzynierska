@@ -826,13 +826,13 @@ body {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
+    filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.75));
     overflow: hidden;
     position: absolute;
     width: 30px;
     height: 30px; 
     z-index: 20;
     pointer-events: none;
-    box-shadow: 1px 1px 0 #000;
 }
 .player-token img {
   display: block;
@@ -849,10 +849,6 @@ body {
 .player-token-2 { left: 2px;  top: 2px;  }
 .player-token-3 { right: 2px; bottom: 2px; }
 .player-token-4 { right: 2px; top: 2px; }
-.player-token-1 { background-color: rgba(231, 76, 60, 0.25) !important; }
-.player-token-2 { background-color: rgba(68, 136, 214, 0.25) !important; }
-.player-token-3 { background-color: rgba(49, 163, 107, 0.25) !important; }
-.player-token-4 { background-color: rgba(229, 172, 40, 0.25) !important; }
 .player-token { border-radius: 50%; }
 
 /* ==========================================

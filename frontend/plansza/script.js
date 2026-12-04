@@ -1184,23 +1184,39 @@ function animatePlayerMovement(player, path, onComplete) {
     isPlayerMoving = true;
 
     var proxy = token.cloneNode(true);
+    var shadowProxy = token.cloneNode(true);
     var tokenRect = token.getBoundingClientRect();
     proxy.classList.remove('player-token-current');
-    proxy.style.position = 'fixed';
+    shadowProxy.classList.remove('player-token-current');
+    [shadowProxy, proxy].forEach(function(movingToken) {
+        movingToken.style.position = 'fixed';
+        movingToken.style.right = 'auto';
+        movingToken.style.bottom = 'auto';
+        movingToken.style.width = tokenRect.width + 'px';
+        movingToken.style.height = tokenRect.height + 'px';
+        movingToken.style.margin = '0';
+        movingToken.style.overflow = 'visible';
+    });
+    shadowProxy.style.left = tokenRect.left + 2 + 'px';
+    shadowProxy.style.top = tokenRect.top + 2 + 'px';
+    shadowProxy.style.zIndex = '5999';
+    shadowProxy.style.filter = 'brightness(0)';
+    shadowProxy.style.opacity = '0.55';
     proxy.style.left = tokenRect.left + 'px';
     proxy.style.top = tokenRect.top + 'px';
-    proxy.style.right = 'auto';
-    proxy.style.bottom = 'auto';
-    proxy.style.width = tokenRect.width + 'px';
-    proxy.style.height = tokenRect.height + 'px';
-    proxy.style.margin = '0';
     proxy.style.zIndex = '6000';
+    proxy.style.filter = 'none';
+    function removeMovingTokens() {
+        proxy.remove();
+        shadowProxy.remove();
+    }
+    document.body.appendChild(shadowProxy);
     document.body.appendChild(proxy);
     token.style.visibility = 'hidden';
 
     function animateStep(stepIndex) {
         if (stepIndex >= path.length) {
-            proxy.remove();
+            removeMovingTokens();
             token.style.visibility = '';
             isPlayerMoving = false;
             onComplete();
@@ -1209,7 +1225,7 @@ function animatePlayerMovement(player, path, onComplete) {
 
         var nextCell = document.querySelector('.c' + path[stepIndex]);
         if (!nextCell) {
-            proxy.remove();
+            removeMovingTokens();
             token.style.visibility = '';
             isPlayerMoving = false;
             onComplete();
@@ -1235,7 +1251,7 @@ function animatePlayerMovement(player, path, onComplete) {
         var targetTop = targetRect.top + cameraDeltaY;
 
         if (typeof proxy.animate !== 'function') {
-            proxy.remove();
+            removeMovingTokens();
             token.style.visibility = '';
             isPlayerMoving = false;
             onComplete();
@@ -1259,6 +1275,23 @@ function animatePlayerMovement(player, path, onComplete) {
             duration: stepDuration,
             easing: 'ease-in-out'
         });
+        var shadowAnimation = shadowProxy.animate([
+            {
+                left: shadowProxy.style.left,
+                top: shadowProxy.style.top,
+                width: shadowProxy.style.width,
+                height: shadowProxy.style.height
+            },
+            {
+                left: targetLeft + 2 + 'px',
+                top: targetTop + 2 + 'px',
+                width: targetRect.width + 'px',
+                height: targetRect.height + 'px'
+            }
+        ], {
+            duration: stepDuration,
+            easing: 'ease-in-out'
+        });
 
         var animationCompleted = false;
         var animationWatchdog = setTimeout(finishAnimationStep, stepDuration + 500);
@@ -1271,7 +1304,12 @@ function animatePlayerMovement(player, path, onComplete) {
             proxy.style.top = targetTop + 'px';
             proxy.style.width = targetRect.width + 'px';
             proxy.style.height = targetRect.height + 'px';
+            shadowProxy.style.left = targetLeft + 2 + 'px';
+            shadowProxy.style.top = targetTop + 2 + 'px';
+            shadowProxy.style.width = targetRect.width + 'px';
+            shadowProxy.style.height = targetRect.height + 'px';
             animation.cancel();
+            shadowAnimation.cancel();
             if (stepIndex === path.length - 1 && boardMap) {
                 boardMap.style.removeProperty('transition-duration');
                 boardMap.style.removeProperty('transition-timing-function');
@@ -2146,6 +2184,7 @@ function initializeBoardZoom() {
 }
 
 function placeTokens() {
+    if (isPlayerMoving) return;
     document.querySelectorAll('.player-token').forEach(function(t) { t.remove(); });
     if (!gameState) return;
     gameState.players.forEach(function(p, i) {
