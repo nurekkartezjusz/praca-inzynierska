@@ -301,14 +301,23 @@ body {
     background-image: url("board_img/praktyki.png");
 }
 .szansa{
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     background: #EAD1DC;
     border: 2px solid #B79EAC;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
 }
 .biblioteka{
     background: #E2D5C7;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     border: 2px solid #B3A48F;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
+}
+.board-map.room-backgrounds-visible .biblioteka{
+    background-image: url("board_img/biblioteka.png");
 }
 .strefarelaksu{
     background: #D0E8D0;
@@ -323,18 +332,36 @@ body {
 }
 .automaty{
     background: #F8C8DC;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     border: 2px solid #E085A8;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
 }
+.board-map.room-backgrounds-visible .automaty{
+    background-image: url("board_img/automaty.png");
+}
 .stolowka{
     background: #FFE5B4;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     border: 2px solid #FFA07A;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
 }
+.board-map.room-backgrounds-visible .stolowka{
+    background-image: url("board_img/stolowka.png");
+}
 .piwnica{
     background: #D3D3D3;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     border: 2px solid #A9A9A9;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
+}
+.board-map.room-backgrounds-visible .piwnica{
+    background-image: url("board_img/podworko.png");
 }
 .start:hover{
     background: #C79CA0;
@@ -372,7 +399,7 @@ body {
     color: #282c32;
 }
 .biblioteka:hover{
-    background: #B3A48F;
+    background-color: #B3A48F;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
     color: #282c32;
 }
@@ -382,17 +409,17 @@ body {
     color: #282c32;
 }
 .automaty:hover{
-    background: #E085A8;
+    background-color: #E085A8;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
     color: #282c32;
 }
 .stolowka:hover{
-    background: #FFA07A;
+    background-color: #FFA07A;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
     color: #282c32;
 }
 .piwnica:hover{
-    background: #A9A9A9;
+    background-color: #A9A9A9;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
     color: #282c32;
 }
