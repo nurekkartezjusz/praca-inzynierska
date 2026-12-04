@@ -1902,7 +1902,7 @@ function animateDiceCard(message) {
         clearTimeout(diceCardCloseTimer);
         diceCardCloseTimer = setTimeout(() => {
             closeDiceCard();
-        }, 1500);
+        }, 3000);
         return true;
     });
 }

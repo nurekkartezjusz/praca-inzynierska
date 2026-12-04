@@ -695,105 +695,23 @@ body {
     right: 20px;
     z-index: 1000;
 }
-.menu-btn{
-    background: rgba(255,255,255,0.25);
-    backdrop-filter: blur(15px) saturate(180%);
-    -webkit-backdrop-filter: blur(15px) saturate(180%);
-    padding: 10px 20px;
-    border-radius: 0;
-    border: 2px solid #000;
-    box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    color: #26292c;
-}
-.menu-btn:hover{
-    transform: translateY(-2px);
-    box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
-}
-.menu-dropdown{
-    position: absolute;
-    top: 40px;
-    right: 0;
-    background: rgba(255,255,255,0.45);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 2px solid #000;
-    border-radius: 0;
-    box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
-    min-width: 220px;
-    display: none;
-    overflow: hidden;
-    animation: fadeIn 0.2s ease-out;
-}
-.menu-dropdown.show{
-    display: block;
-}
-@keyframes fadeIn{
-    from { 
-        opacity: 0; 
-        transform: translateY(-10px); 
-    }
-    to { 
-        opacity: 1; 
-        transform: translateY(0); 
-    }
-}
-.menu-dropdown-item{
-    padding: 14px 20px;
-    cursor: pointer;
-    transition: all 0.2s;
-    color: #26292c;
-    border-bottom: 1px solid rgba(0,0,0,0.08);
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: inherit;
-    font-weight: 600;
-    border-radius: 0;
+.menu-icon{
     display: flex;
     align-items: center;
-    gap: 10px;
-    text-decoration: none;
+    justify-content: center;
+    cursor: pointer;
 }
-.menu-dropdown-item:last-child{
-    border-bottom: none;
-}
-.menu-dropdown-item:hover{
-    background: rgba(169,202,255,0.7);
-    padding-left: 25px;
-    box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
-    position: relative;
-}
-.menu-dropdown-item .arrow {
-    margin-left: auto;
-    display: inline-block;
-    transition: transform 0.3s ease; 
-    font-size: 10px;
-    line-height: 1;
-}
-.menu-dropdown-submenu{
-    display: none;
-    background: transparent;
-    backdrop-filter: none;
-    position: relative;
-}
-.menu-dropdown-submenu.show{
-    display: block;
-}
-.menu-dropdown-submenu .menu-dropdown-item::before {
-    content: '\00a0\00a0'; 
-    display: inline-block;
-    width: 0; 
-}
-.menu-btn, .menu-dropdown-item, .fullscreen-btn-corner{
-    font-family: 'Press Start 2P', 'Courier New', monospace;
-    font-size: 10px;
+.menu-icon img{
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
 }
 .fullscreen-btn-corner{
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: 10px;
     position: fixed;
     bottom: 20px;
-    right: 20px;
+    left: 20px;
     background: rgba(255,255,255,0.25);
     backdrop-filter: blur(15px) saturate(180%);
     -webkit-backdrop-filter: blur(15px) saturate(180%);
@@ -1576,7 +1494,7 @@ span.s-coi{
 
 .game-chat {
     position: fixed;
-    left: 20px;
+    right: 20px;
     bottom: 20px;
     z-index: 600;
     display: flex;
@@ -1633,14 +1551,32 @@ span.s-coi{
 }
 
 .game-chat-form input {
-    min-width: 0;
     flex: 1;
     padding: 7px;
+    width: 100%;
+    min-height: 10px;
+    color: #000;
+    background: #fff;
+    border: 2px solid #000;
+    box-shadow: 1px 1px 0 #000;
+    font-family: var(--font-secondary);
+    font-size: 14px;
+    outline: none;
 }
 
 .game-chat-form button {
-    padding: 7px;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(15px) saturate(180%);
+    -webkit-backdrop-filter: blur(15px) saturate(180%);
+    padding: 5px 10px;
+    border-radius: 0;
+    border: 2px solid #000;
+    box-shadow: inset 1px 1px 0 #fff, 1px 1px 0 #000;
+    font-weight: bold;
     cursor: pointer;
+    transition: all 0.3s ease;
+    color: #26292c;
+    z-index: 1000;
 }
 
 .game-chat-status {
@@ -1652,7 +1588,7 @@ span.s-coi{
 
 @media (max-width: 600px) {
     .game-chat {
-        left: 10px;
+        right: 10px;
         bottom: 10px;
         width: min(280px, calc(100vw - 20px));
     }
