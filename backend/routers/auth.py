@@ -194,7 +194,7 @@ def _build_reset_email_html(reset_token: str) -> str:
             <div style="max-width: 600px; margin: 0 auto; background-color: #ede2ff; border: 4px solid #000000; box-shadow: 8px 8px 0 #000000;">
                 <div style="padding: 24px 20px; background-color: #c8a5ff; border-bottom: 4px solid #000000; text-align: center;">
                     <p style="margin: 0 0 10px; color: #111111; font-family: 'Courier New', monospace; font-size: 12px; font-weight: bold; letter-spacing: 2px;">WIADOMOŚĆ SYSTEMOWA</p>
-                    <h1 style="margin: 0; color: #111111; font-family: 'Courier New', monospace; font-size: 24px; line-height: 1.3;">🎮 Wielka Studencka Batalia</h1>
+                    <h1 style="margin: 0; color: #111111; font-family: 'Courier New', monospace; font-size: 24px; line-height: 1.3;">Wielka Studencka Batalia</h1>
                 </div>
                 <div style="padding: 28px 24px;">
                     <h2 style="margin: 0 0 14px; color: #111111; font-family: 'Courier New', monospace; font-size: 22px;">Resetowanie hasła</h2>
