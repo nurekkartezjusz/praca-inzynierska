@@ -249,7 +249,13 @@ body {
 .start{
     background: #F2D7D9;
     border: 2px solid #C79CA0;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
+}
+.board-map.room-backgrounds-visible .start{
+    background-image: url("board_img/start.png");
 }
 .sala{
     background-color: #C9D8F0;
