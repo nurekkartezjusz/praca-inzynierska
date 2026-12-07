@@ -419,61 +419,6 @@ input:focus-visible {
     clip-path: inset(50%);
 }
 
-.modal {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.7);
-}
-
-.modal.show {
-    display: flex;
-}
-
-.modal-content {
-    position: relative;
-    z-index: 1001;
-    width: min(90%, 600px);
-    padding: 18px;
-    border: 3px solid #000;
-    background: var(--color-purple);
-    box-shadow: var(--shadow-pixel);
-    color: #111;
-}
-
-.modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 8px 14px;
-    border-bottom: 2px solid #000;
-}
-
-.modal-header h2 {
-    font-size: 12px;
-}
-
-.modal-body {
-    padding: 12px 8px;
-    font-family: var(--font-third);
-    font-size: 20px;
-}
-
-.close {
-    cursor: pointer;
-    font-size: 24px;
-}
-
-.game-card {
-    padding: 16px;
-    border: 2px solid #000;
-    background: #fff;
-    cursor: pointer;
-}
-
 @media (max-width: 768px) {
     .app {
         min-height: auto;

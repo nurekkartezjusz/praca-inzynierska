@@ -488,31 +488,14 @@ async function rejectFriendRequest(friendshipId) {
     }
 }
 
-// Zmienna przechowująca użytkownika do zaproszenia
-let currentInvitedUser = null;
-
-// Zaproś znajomego do gry - otwórz modal
+// Zaproś znajomego do jedynej dostępnej gry
 function inviteToGame(username) {
-    currentInvitedUser = username;
-    document.getElementById('invitedUsername').textContent = username;
-    const modal = document.getElementById('gameModal');
-    modal.style.display = 'flex';
-    modal.classList.add('show');
+    selectGame('wielka-studencka-batalla', username);
 }
 
-// Zamknij modal wyboru gry
-function closeGameModal() {
-    const modal = document.getElementById('gameModal');
-    modal.classList.remove('show');
-    setTimeout(() => {
-        modal.style.display = 'none';
-    }, 300);
-    currentInvitedUser = null;
-}
-
-// Wybierz grę i wyślij zaproszenie
-async function selectGame(game) {
-    if (!currentInvitedUser) return;
+// Wyślij zaproszenie do gry
+async function selectGame(game, invitedUser) {
+    if (!invitedUser) return;
     
     const gameNames = {
         'wielka-studencka-batalla': 'Wielka Studencka Batalla'
@@ -527,7 +510,7 @@ async function selectGame(game) {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                invitee_username: currentInvitedUser,
+                invitee_username: invitedUser,
                 game_type: game
             })
         });
@@ -538,8 +521,7 @@ async function selectGame(game) {
             throw new Error(data.detail || 'Błąd wysyłania zaproszenia');
         }
 
-        showToast(`Zaproszenie do gry "${gameNames[game]}" zostało wysłane do ${currentInvitedUser}! Przejdź do planszy...`, 'success');
-        closeGameModal();
+        showToast(`Zaproszenie do gry "${gameNames[game]}" zostało wysłane do ${invitedUser}! Przejdź do planszy...`, 'success');
         
         if (game === 'wielka-studencka-batalla') {
             setTimeout(() => {
@@ -551,7 +533,6 @@ async function selectGame(game) {
     } catch (error) {
         console.error('Błąd:', error);
         showToast(error.message, 'error');
-        closeGameModal();
     }
 }
 
@@ -780,14 +761,6 @@ loadGameInvitations();
 setInterval(() => {
     loadGameInvitations();
 }, 30000);
-
-// Zamknij modal po kliknięciu poza nim
-window.onclick = function(event) {
-    const modal = document.getElementById('gameModal');
-    if (event.target === modal) {
-        closeGameModal();
-    }
-};
 
 function switchFriendsTab(tabName, focusTab) {
     document.querySelectorAll('.friends-tab').forEach(function(tab) {
