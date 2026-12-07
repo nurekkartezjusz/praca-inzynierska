@@ -181,7 +181,7 @@ function showEditSection(mode) {
   document.querySelector(".edycja-profilu").classList.add("is-editing");
 
   const formTitles = {
-    username: "Zmień nazwę użytkownika",
+    username: "Zmień nazwe użytkownika",
     email: "Zmień adres e-mail",
     password: "Zmień hasło użytkownika",
   };

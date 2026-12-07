@@ -332,6 +332,13 @@ html, body{
     font-weight: 700;
     line-height: 1.4;
 }
+#profile-error{
+    color: #B30000;
+    font-family: var(--font-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
 .form-buttons{
     display: flex;
     gap: 12px;
