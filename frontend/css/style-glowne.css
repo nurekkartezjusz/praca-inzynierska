@@ -53,6 +53,9 @@ body::before{
     margin-bottom: 20px;
     filter: drop-shadow(1px 0 0 black) drop-shadow(0 1px 0 black);
 }
+.hero-title-initial{
+    color: #be83fb;
+}
 .hero p{
     font-family: var(--font-secondary);
     font-size: clamp(13px, 1.2vw, 16px);
