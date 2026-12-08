@@ -953,11 +953,13 @@ body {
     -webkit-backdrop-filter: blur(12px) saturate(180%);
     border: 3px solid #000;
     box-shadow: inset 3px 3px 0 rgba(255,255,255,0.15), 3px 3px 0 #000;
-    padding: 14px 18px;
-    font-family: var(--class-font);
+    padding: 12px 14px;
+    font-family: var(--font-secondary);
     align-items: center;
-    gap: 14px;
-    min-width: 260px;
+    gap: 12px;
+    width: min(320px, calc(100vw - 40px));
+    min-width: 0;
+    box-sizing: border-box;
     transition: box-shadow 0.3s, border-color 0.3s;
 }
 /* Aktywna tura – podświetlenie */
@@ -983,8 +985,8 @@ body {
 .players-sidebar .p-panel { pointer-events: auto; }
 
 .pp-dot {
-    width: 24px;
-    height: 24px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     border: 3px solid #000;
     flex-shrink: 0;
@@ -1001,35 +1003,69 @@ body {
 .pp-dot-4 { background: #e5ac28; }
 
 @media (max-height: 760px) {
-    .p-panel { padding: 8px 10px; min-width: 220px; }
+    .p-panel { padding: 8px 10px; }
 }
-.pp-dot.avatar-container { position: relative; overflow: hidden; }
+.pp-dot.avatar-container {
+    position: relative;
+    overflow: hidden;
+    width: 64px;
+    height: 64px;
+    border: 0;
+    box-shadow: none;
+}
 .pp-dot.avatar-container::after { display: none; }
 .pp-dot.avatar-container .layer { border-radius: 0; object-fit: fill; }
     
 .pp-info {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    width: 200px;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
 }
 .pp-name {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
     color: #fff;
-    font-size: 11px;
-    font-weight: bold;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
     text-shadow: 1px 1px 0 #000;
     overflow: hidden;
     text-overflow: ellipsis;
 }
+.pp-player-name,
+.pp-player-class {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.pp-player-class {
+    color: #c7d7ff;
+    font-size: 12px;
+    font-weight: 600;
+}
 .pp-stat {
     color: #fff;
-    font-size: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
     text-shadow: 1px 1px 0 #000;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 3px;
 }
-.pp-stat span {
+.pp-stat > span {
+    display: block;
+    white-space: nowrap;
+}
+.pp-stat-primary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.pp-stat-primary > span {
     display: block;
     white-space: nowrap;
 }

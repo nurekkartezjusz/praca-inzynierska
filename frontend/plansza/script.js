@@ -3145,8 +3145,12 @@ function updateGamePanel() {
         : "";
     }
     renderStatBar("gp-p" + (index + 1) + "-stat", player, _prevStats[index]);
-    document.getElementById("gp-p" + (index + 1) + "-name").textContent =
-      player.name + " [" + player.klass + "]";
+    var playerName = document.getElementById("gp-p" + (index + 1) + "-name");
+    if (playerName) {
+      playerName.querySelector(".pp-player-name").textContent = player.name;
+      playerName.querySelector(".pp-player-class").textContent =
+        player.klass;
+    }
     if (panel)
       panel.classList.toggle(
         "gp-active",
@@ -3217,6 +3221,7 @@ function renderStatBar(id, player, prev) {
     hearts +
     hpDelta +
     "</span>" +
+    '<div class="pp-stat-primary">' +
     '<span class="s-wis' +
     wisFlash +
     '">' +
@@ -3231,6 +3236,17 @@ function renderStatBar(id, player, prev) {
     player.luck +
     lukDelta +
     "</span>" +
+    '<span class="s-coi' +
+    coiFlash +
+    '">' +
+    "🪙 " +
+    player.coins +
+    coiDelta +
+    prepaidInd +
+    shortenInd +
+    hintsInd +
+    "</span>" +
+    "</div>" +
     '<span class="s-cry' +
     cryFlash +
     '">' +
@@ -3239,16 +3255,6 @@ function renderStatBar(id, player, prev) {
     " / " +
     getCrystalGoal(player.pos) +
     cryDelta +
-    "</span>" +
-    '<span class="s-coi' +
-    coiFlash +
-    '">' +
-    "🪙 Monety: " +
-    player.coins +
-    coiDelta +
-    prepaidInd +
-    shortenInd +
-    hintsInd +
     "</span>";
 }
 
