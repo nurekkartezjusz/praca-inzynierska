@@ -40,7 +40,9 @@ body {
     height: 440px;
     overflow: hidden;
     position: relative;
-    background: var(--gradient-popup);
+    background: linear-gradient(180deg, #9279DD 0%, #8FB2E8 100%);
+    border: 3px solid #fff;
+    box-shadow: inset 2px 2px 0 #fff, 6px 6px 0 #000;
 }
 .menu-bar{
     height: 30px;
@@ -48,7 +50,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 5px;
+    padding: 5px 5px 5px 15px;
     border-top: 2px solid #A78BFA;
     border-left: 2px solid #A78BFA;
     border-bottom: 2px solid #1E1B3A;
@@ -98,6 +100,13 @@ body {
     padding: 10px 22px;
     font-size: 1.05rem;
     width: 180px;
+    background: #B49AEF;
+    color: #241743;
+    border: 2px solid #6f4fb3;
+    box-shadow: var(--shadow);
+}
+.computer-friend-choice .main-btn:hover{
+    background: #C4AFF5;
 }
 
 
@@ -152,13 +161,28 @@ body {
 .class-popup{
     z-index: 101;
     display: none;
+    background: linear-gradient(180deg, #9279DD 0%, #8FB2E8 100%);
+    border: 3px solid #fff;
+    box-shadow: inset 2px 2px 0 #fff, 6px 6px 0 #000;
+}
+.class-popup .menu-bar{
+    background-color: #422A88;
+    border-top-color: #A78BFA;
+    border-left-color: #A78BFA;
+    border-bottom-color: #1E1B3A;
+    border-right-color: #1E1B3A;
+    padding-left: 15px;
+}
+.class-popup .menu-bar button{
+    background-color: #A78BFA;
+    color: #000;
 }
 .class-popup .inside{
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 18px 24px 24px;
+    padding: 18px 18px 24px;
     width: 100%;
     height: calc(100% - 30px);
     box-sizing: border-box;
@@ -179,9 +203,38 @@ body {
     gap: 10px;
     width: 100%;
 }
+.class-popup .front,
+.class-popup .back{
+    background: linear-gradient(180deg, #9279DD 0%, #8FB2E8 100%);
+    border-color: rgba(255,255,255,0.65);
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px rgba(64,36,98,0.15), 0 3px 10px rgba(0,0,0,0.12);
+}
+.class-popup .front{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+.class-popup .front h2{
+    margin: 12px 0 0;
+}
+.class-popup .front p{
+    margin: 0 0 14px;
+    transform: none;
+}
+.class-popup .main-btn{
+    background: #B49AEF;
+    color: #241743;
+    border: 2px solid #6f4fb3;
+    box-shadow: var(--shadow);
+}
+.class-popup .main-btn:hover{
+    background: #C4AFF5;
+}
 .container{
-    height: 300px;
-    width: 240px;
+    height: 315px;
+    width: 244px;
     perspective: 1000px;
 }
 .card{
@@ -239,8 +292,8 @@ body {
     filter: drop-shadow(1px 0 0 rgba(0, 0, 0, 0.3)) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.3));
 }
 .back{
-    height: 300px;
-    width: 240px;
+    height: 315px;
+    width: 244px;
     transform: rotateY(180deg);
     padding: 10px 10px 12px;
     display: flex;
@@ -363,16 +416,16 @@ body.confirmation-open .menu-dropdown {
 .confirm-popup{
     width: fit-content;
     height: fit-content;
-    background: linear-gradient(135deg, #A78BFA 0%, #9CC7FF 100%);
+    background: linear-gradient(180deg, #9279DD 0%, #8FB2E8 100%);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     gap: 10px;
     padding: 24px 28px;
-    border: 2px solid rgba(255,255,255,0.65);
-    border-radius: 12px;
-    box-shadow: inset 0 0 0 1px rgba(64,36,98,0.15), 0 8px 22px rgba(0,0,0,0.18);
+    border: 3px solid #fff;
+    border-radius: 4px;
+    box-shadow: inset 2px 2px 0 #fff, 6px 6px 0 #000;
 }
 .confirm-popup h1{
     font-size: 20px;
@@ -403,26 +456,24 @@ body.confirmation-open .menu-dropdown {
 .confirm-button{
     cursor: pointer;
     margin-top: 15px;
-	background: linear-gradient(135deg, #8f77ff 0%, #6f4fb3 100%);
-	color:#fff;
+	background: #B49AEF;
+	color: #241743;
 	font-family:var(--font-third);
 	padding:10px 22px;
-	box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px rgba(0,0,0,0.15);
+	box-shadow: var(--shadow);
 	font-size: 1.05rem;
     text-transform: uppercase;
     width: 165px;
-    border: 2px solid rgba(255,255,255,0.7);
+    border: 2px solid #6f4fb3;
 }
 
 #confirmYes {
-    background: linear-gradient(135deg, #8f77ff 0%, #6f4fb3 100%);
+    background: #bce6c3;
+    border-color: #426a4b;
 }
 
 #confirmNo {
-    background: linear-gradient(135deg, #A78BFA 0%, #9CC7FF 100%);
-    color: #fff;
-    border-color: rgba(255,255,255,0.7);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 3px 8px rgba(0,0,0,0.14);
+    background: #B49AEF;
 }
 .confirm-button:hover{
 	transform:translate(1px,1px);

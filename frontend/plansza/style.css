@@ -1115,7 +1115,8 @@ body {
     position: fixed;
     inset: 0;
     z-index: 3000;
-    background: rgba(0,0,0,0.5);
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(6px);
     display: none;
     justify-content: center;
     align-items: center;
@@ -1124,40 +1125,43 @@ body {
     display: flex; 
 }
 .fp-content {
-    background: var(--color-bg);
+    background: linear-gradient(180deg, #9279DD 0%, #8FB2E8 100%);
     display: flex;
     flex-direction: column;
+    font-family: var(--font-third);
     width: 420px;
     max-width: 90vw;
     max-height: 75vh;
-    padding: 25px;
-    gap: 15px;
+    padding: 0;
+    gap: 0;
     box-sizing: border-box;
+    border: 3px solid #fff;
+    box-shadow: inset 2px 2px 0 #fff, 6px 6px 0 #000;
 }
 .fp-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-shrink: 0;
 }
 .fp-header h3 { 
     margin: 0;
     font-family: var(--class-font);
-    font-size: 15px;
+    font-size: 10px;
     color: #fff;
     filter: drop-shadow(1px 0 0 black) drop-shadow(0 1px 0 black);
-    line-height: 20px;
+    line-height: normal;
 }
 .fp-close-btn {
-    width: 20px;
-    height: 20px;
-    border: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 16px;
+    height: 16px;
     cursor: pointer;
-    background: var(--class-button-color);
+    background: #A78BFA;
     color: #000;
-    font-family: var(--font-third);
-    font-size: 20px;
-    box-shadow: var(--shadow);
-    margin-bottom: 15px;
+    font-family: var(--class-font);
+    font-size: 8px;
+    padding: 0;
+    margin: 0;
 }
 .fp-close-btn:hover { 
     transform: translate(1px,1px);
@@ -1168,6 +1172,7 @@ body {
     gap: 8px;
     overflow-y: auto;
     max-height: 320px;
+    margin: 15px 25px 25px;
 }
 .fp-loading, .fp-empty, .fp-error {
     text-align: center;
@@ -1187,7 +1192,8 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 10px 12px;
-    background: rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(64,36,98,0.35);
 }
 .fp-item:last-child { 
     border-bottom: none; 
@@ -1201,17 +1207,19 @@ body {
 }
 .fp-invite-btn {
     cursor: pointer;
-    background: var(--class-button-color);
-    color: #000;
+    background: #B49AEF;
+    color: #241743;
     font-family: var(--font-third);
     padding: 8px 16px;
     box-shadow: var(--shadow);
     font-size: 1rem;
     text-transform: uppercase;
     min-width: 130px;
+    border: 2px solid #6f4fb3;
 }
 .fp-invite-btn:hover { 
     transform: translate(1px,1px);
+    background: #C4AFF5;
 }
 .wait-modal {
     position: fixed;
@@ -1618,27 +1626,33 @@ span.s-coi{
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(10, 18, 42, 0.72);
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
 }
 .lobby-content {
     width: min(440px, 100%);
     padding: 24px;
+    box-sizing: border-box;
     border: 3px solid #fff;
-    background: #f7f8fc;
+    background: linear-gradient(180deg, #9279DD 0%, #8FB2E8 100%);
     color: #1e2940;
-    box-shadow: 8px 8px 0 #17213f;
+    box-shadow: inset 2px 2px 0 #fff, 6px 6px 0 #000;
+    font-family: var(--font-third);
+    font-size: 20px;
 }
-.lobby-content h2 { margin: 0 0 8px; font-size: 22px; }
+.lobby-content h2 { margin: 0 0 8px; font-family: var(--class-font); font-size: 14px; color: #fff; text-shadow: 1px 1px 0 #000; }
 .lobby-content p { margin: 0 0 14px; }
 #lobby-roster { margin: 0 0 18px; padding: 0; list-style: none; }
-#lobby-roster li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #d7dce7; }
-#lobby-roster .lobby-cancel-btn { padding: 4px 10px; border: 2px solid #1e2940; background: #fff; color: #1e2940; font: inherit; cursor: pointer; }
+#lobby-roster li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(64,36,98,0.4); }
+#lobby-roster .lobby-cancel-btn { padding: 4px 10px; border: 2px solid #6f4fb3; background: #B49AEF; color: #241743; box-shadow: var(--shadow); font: inherit; cursor: pointer; }
 #lobby-roster .lobby-cancel-btn:disabled { opacity: .48; cursor: not-allowed; }
 .chance-animation { position: fixed; width: 200px; height: 200px; transform: translate(-50%, -50%); pointer-events: none; z-index: 2137123456; }
 .lobby-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.lobby-actions button { min-height: 40px; padding: 8px 12px; border: 2px solid #1e2940; background: #fff; color: #1e2940; font: inherit; cursor: pointer; }
+.lobby-actions button { min-height: 40px; padding: 8px 12px; border: 2px solid #6f4fb3; background: #B49AEF; color: #241743; box-shadow: var(--shadow); font-family: var(--font-third); font-size: 20px; cursor: pointer; }
 .lobby-actions button:disabled { opacity: .48; cursor: not-allowed; }
-.lobby-actions #lobby-start-btn:not(:disabled) { background: #bce6c3; }
+.lobby-actions button:not(:disabled):hover,
+#lobby-roster .lobby-cancel-btn:not(:disabled):hover { background: #C4AFF5; }
+.lobby-actions #lobby-start-btn:not(:disabled) { background: #bce6c3; border-color: #426a4b; }
 
 .game-chat[hidden] {
     display: none;
