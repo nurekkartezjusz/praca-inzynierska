@@ -631,38 +631,38 @@
 </div>
 
 <!-- Modal Start (Wybór bonusu) -->
-<div class="custom-modal" id="start-modal" style="display:none;">
-    <div class="custom-modal-content">
-        <div class="custom-modal-header">
+<div class="custom-modal retro-modal" id="start-modal" style="display:none;">
+    <div class="custom-modal-content retro-modal-content">
+        <div class="custom-modal-header menu-bar retro-modal-header">
             <h3>🎓 Opłata czesnego oraz nagroda semestralna!</h3>
         </div>
-        <div class="custom-modal-body">
-            <p id="start-tuition-msg" style="margin-bottom: 12px; font-weight: bold;"></p>
+        <div class="custom-modal-body retro-modal-body">
+            <p id="start-tuition-msg"></p>
             <p>Jako student uczelni, odbierz swój bonus semestralny:</p>
-            <div class="start-choices" style="display: flex; flex-direction: column; gap: 8px; margin-top: 15px;">
-                <button class="custom-modal-btn" data-action="claimStartBonus" data-arg="coin">🪙 Dodatkowa moneta (+1 moneta)</button>
-                <button class="custom-modal-btn" data-action="claimStartBonus" data-arg="hp">♥ Regeneracja sił (+1 HP)</button>
-                <button class="custom-modal-btn" data-action="claimStartBonus" data-arg="luck">⭐ Szczęście studenta (+1 szczęście)</button>
+            <div class="start-choices retro-modal-choices">
+                <button type="button" class="custom-modal-btn" data-action="claimStartBonus" data-arg="coin"><span class="retro-modal-icon" aria-hidden="true">🪙</span><span class="retro-modal-label">Dodatkowa moneta (+1 moneta)</span></button>
+                <button type="button" class="custom-modal-btn" data-action="claimStartBonus" data-arg="hp"><span class="retro-modal-icon" aria-hidden="true">♥</span><span class="retro-modal-label">Regeneracja sił (+1 HP)</span></button>
+                <button type="button" class="custom-modal-btn" data-action="claimStartBonus" data-arg="luck"><span class="retro-modal-icon" aria-hidden="true">⭐</span><span class="retro-modal-label">Szczęście studenta (+1 szczęście)</span></button>
             </div>
         </div>
     </div>
 </div>
 
 <!-- Modal Dziekanatu -->
-<div class="custom-modal" id="dziekanat-modal" style="display:none;">
-    <div class="custom-modal-content">
-        <div class="custom-modal-header">
+<div class="custom-modal retro-modal" id="dziekanat-modal" style="display:none;">
+    <div class="custom-modal-content retro-modal-content">
+        <div class="custom-modal-header menu-bar retro-modal-header">
             <h3>🏛️ Dziekanat (Biuro Obsługi Studenta)</h3>
         </div>
-        <div class="custom-modal-body">
-            <p style="margin-bottom:12px;">Witaj w dziekanacie! Możesz tu załatwić następujące sprawy studenckie:</p>
-            <div id="dziekanat-choices-container" style="display: flex; flex-direction: column; gap: 8px; margin-top: 15px;">
-                <button class="custom-modal-btn" id="dk-btn-prepay" data-action="applyDziekanat" data-arg="prepay">🎫 Zapłać czesne z góry (1 moneta)</button>
-                <button class="custom-modal-btn" id="dk-btn-hp" data-action="applyDziekanat" data-arg="buy_hp">♥ Kup zdrowie (2 monety → +1 HP)</button>
-                <button class="custom-modal-btn" id="dk-btn-crystal" data-action="applyDziekanat" data-arg="buy_crystal">💎 Kup kryształek (3 monety → +1 Kryształek) [Raz na piętro]</button>
-                <button class="custom-modal-btn" id="dk-btn-shorten" data-action="applyDziekanat" data-arg="buy_shorten">📋 Kup kartę Skróć Praktyki (2 monety) [Raz na piętro]</button>
-                <button class="custom-modal-btn" id="dk-btn-obrona" data-action="applyDziekanat" data-arg="obrona" style="display:none; background: #2ed573; box-shadow: 0 0 10px #2ed573;">🎓 REKRUTACJA DO OBRONY (Ukończ grę!)</button>
-                <button class="custom-modal-btn close-dk-btn" data-action="closeDziekanatModal" style="background:#555; margin-top:10px;">Anuluj / Zamknij</button>
+        <div class="custom-modal-body retro-modal-body">
+            <p class="retro-modal-intro">Witaj w dziekanacie! Możesz tu załatwić następujące sprawy studenckie:</p>
+            <div id="dziekanat-choices-container" class="retro-modal-choices">
+                <button type="button" class="custom-modal-btn" id="dk-btn-prepay" data-action="applyDziekanat" data-arg="prepay"><span class="retro-modal-icon" aria-hidden="true">🎫</span><span class="retro-modal-label">Zapłać czesne z góry (1 moneta)</span></button>
+                <button type="button" class="custom-modal-btn" id="dk-btn-hp" data-action="applyDziekanat" data-arg="buy_hp"><span class="retro-modal-icon" aria-hidden="true">♥</span><span class="retro-modal-label">Kup zdrowie (2 monety → +1 HP)</span></button>
+                <button type="button" class="custom-modal-btn" id="dk-btn-crystal" data-action="applyDziekanat" data-arg="buy_crystal"><span class="retro-modal-icon" aria-hidden="true">💎</span><span class="retro-modal-label">Kup kryształek (3 monety → +1 Kryształek) [Raz na piętro]</span></button>
+                <button type="button" class="custom-modal-btn" id="dk-btn-shorten" data-action="applyDziekanat" data-arg="buy_shorten"><span class="retro-modal-icon" aria-hidden="true">📋</span><span class="retro-modal-label">Kup kartę Skróć Praktyki (2 monety) [Raz na piętro]</span></button>
+                <button type="button" class="custom-modal-btn" id="dk-btn-obrona" data-action="applyDziekanat" data-arg="obrona"><span class="retro-modal-icon" aria-hidden="true">🎓</span><span class="retro-modal-label">REKRUTACJA DO OBRONY (Ukończ grę!)</span></button>
+                <button type="button" class="custom-modal-btn close-dk-btn" data-action="closeDziekanatModal"><span class="retro-modal-icon" aria-hidden="true">✖</span><span class="retro-modal-label">Anuluj / Zamknij</span></button>
             </div>
         </div>
     </div>

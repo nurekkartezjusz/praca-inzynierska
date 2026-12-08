@@ -1467,7 +1467,7 @@ body {
     cursor: pointer !important;
     transition: all 0.2s ease !important;
     text-align: left !important;
-    display: flex !important;
+    display: flex;
     align-items: center !important;
     gap: 8px !important;
     width: 100% !important;
@@ -1483,6 +1483,153 @@ body {
 
 .custom-modal-btn:active {
     transform: translateY(1px) !important;
+}
+
+.retro-modal {
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
+}
+
+.retro-modal .retro-modal-content {
+    display: flex;
+    flex-direction: column;
+    width: min(560px, 100%);
+    max-width: 560px;
+    max-height: calc(100vh - 32px);
+    padding: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    text-align: left;
+    color: #241743;
+    font-family: var(--font-third);
+    background: linear-gradient(180deg, #9279DD 0%, #8FB2E8 100%);
+    border: 3px solid #fff;
+    border-radius: 0;
+    box-shadow: inset 2px 2px 0 #fff, 6px 6px 0 #000;
+}
+
+.retro-modal-header {
+    flex-shrink: 0;
+}
+
+.retro-modal-header h3 {
+    margin: 0;
+    padding: 0;
+    color: #fff;
+    font-family: var(--class-font);
+    font-size: 10px;
+    line-height: 1.5;
+    text-shadow: 1px 1px 0 #000;
+    border: 0;
+}
+
+.retro-modal-body {
+    min-height: 0;
+    padding: 18px 22px 22px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-family: var(--font-third);
+    font-size: 22px;
+    line-height: 1.15;
+}
+
+.retro-modal-body p {
+    margin: 0 0 12px;
+    color: #241743;
+}
+
+#start-tuition-msg {
+    font-weight: bold;
+}
+
+.retro-modal-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.retro-modal .custom-modal-btn {
+    min-height: 44px;
+    padding: 9px 12px !important;
+    box-sizing: border-box;
+    color: #241743 !important;
+    font-family: var(--font-third) !important;
+    font-size: 20px !important;
+    font-weight: normal !important;
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    background: #B49AEF !important;
+    border: 2px solid #6f4fb3 !important;
+    border-radius: 0 !important;
+    box-shadow: var(--shadow) !important;
+    transition: transform 0.1s ease, background-color 0.1s ease !important;
+}
+
+.retro-modal-icon {
+    display: inline-flex;
+    flex: 0 0 28px;
+    width: 28px;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.retro-modal-label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.retro-modal .custom-modal-btn:hover:not(:disabled) {
+    background: #C4AFF5 !important;
+    transform: translate(1px, 1px) !important;
+    box-shadow: 1px 1px 0 #000 !important;
+}
+
+.retro-modal .custom-modal-btn:active:not(:disabled) {
+    transform: translate(2px, 2px) !important;
+    box-shadow: none !important;
+}
+
+.retro-modal .custom-modal-btn:focus-visible {
+    outline: 3px solid #422A88;
+    outline-offset: 2px;
+}
+
+.retro-modal .custom-modal-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed !important;
+    transform: none !important;
+}
+
+#dziekanat-modal #dk-btn-obrona {
+    display: none;
+    background: #bce6c3 !important;
+    border-color: #426a4b !important;
+}
+
+#dziekanat-modal #dk-btn-obrona:hover:not(:disabled) {
+    background: #c9efcf !important;
+}
+
+#dziekanat-modal .close-dk-btn {
+    margin-top: 8px !important;
+}
+
+@media (max-width: 600px) {
+    .retro-modal .retro-modal-content {
+        max-height: calc(100vh - 24px);
+    }
+
+    .retro-modal-body {
+        padding: 16px;
+    }
+
+    .retro-modal-header h3 {
+        font-size: 8px;
+    }
 }
 
 .hint-btn {

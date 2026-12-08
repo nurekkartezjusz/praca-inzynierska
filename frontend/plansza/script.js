@@ -2667,7 +2667,7 @@ window.closeDiceCard = closeDiceCard;
 function openDziekanatModal(player) {
   var obronaBtn = document.getElementById("dk-btn-obrona");
   obronaBtn.style.display =
-    getFloor(player.pos) === 1 && player.crystals >= 30 ? "block" : "none";
+    getFloor(player.pos) === 1 && player.crystals >= 30 ? "flex" : "none";
 
   document.getElementById("dk-btn-prepay").disabled =
     player.coins < 1 || player.tempCzesnePaid;
