@@ -33,6 +33,7 @@ document.addEventListener("fullscreenchange", updateFullscreenButton);
 document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
 document.addEventListener("msfullscreenchange", updateFullscreenButton);
 
+// Aktualizuje napis na przycisku po zmianie trybu pełnoekranowego.
 function updateFullscreenButton() {
   const btn = document.getElementById("fullscreen-btn");
   if (document.fullscreenElement) {
@@ -55,6 +56,7 @@ document.addEventListener("keydown", function (e) {
 });
 
 // MENU
+// Otwiera lub zamyka menu główne.
 function toggleMenu() {
   document.getElementById("main-menu").classList.toggle("show");
 }
@@ -66,9 +68,11 @@ const colors = {
   spodnie: ["czarne", "biale", "szare", "niebieskie"],
 };
 
+// Ustawia obrazki warstw awatara i dodatków wybranej klasy.
 function renderAvatar(avatarState, container) {
   const parts = ["skora", "usta", "oczy", "wlosy", "koszulka", "spodnie"];
 
+  // Dobiera i ustawia plik graficzny dla każdej części awatara.
   parts.forEach((part) => {
     const img = container.querySelector("." + part);
     if (!img) return;
@@ -112,6 +116,7 @@ function renderAvatar(avatarState, container) {
 
 var currentUserAvatar = null;
 
+// Odczytuje konfigurację awatara z obiektu lub tekstu JSON.
 function parseAvatarState(avatar) {
   if (!avatar) return null;
   try {
@@ -127,7 +132,9 @@ function parseAvatarState(avatar) {
   }
 }
 
+// Tworzy brakujące warstwy awatara i wypełnia je obrazkami.
 function renderAvatarLayers(container, avatarState) {
+  // Tworzy element obrazu dla każdej brakującej warstwy.
   ["skora", "usta", "oczy", "wlosy", "koszulka", "spodnie"].forEach((part) => {
     if (!container.querySelector("." + part)) {
       const img = document.createElement("img");
@@ -155,6 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return {};
   }
 
+  // Pobiera awatar zalogowanego użytkownika i aktualizuje jego widoki.
   async function loadAvatarForCard() {
     const token = localStorage.getItem("access_token");
     if (!token) return;
@@ -173,6 +181,7 @@ document.addEventListener("DOMContentLoaded", () => {
       currentUserAvatar = avatarState;
 
       const containers = document.querySelectorAll(".avatar-container");
+      // Ustawia pobrany awatar we wszystkich kontenerach.
       containers.forEach((container) => {
         renderAvatar(avatarState, container);
       });
@@ -193,37 +202,46 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("DOMContentLoaded", () => {
   const containers = document.querySelectorAll(".container");
 
+  // Podłącza obracanie do każdej karty.
   containers.forEach((container) => {
+    // Po kliknięciu zmienia stronę karty.
     container.addEventListener("click", () => {
       container.classList.toggle("flipped");
     });
   });
 });
 // Karuzela kart
+// Rezerwuje pustą obsługę załadowania strony dla karuzeli kart.
 document.addEventListener("DOMContentLoaded", () => {});
 
 // Tooltip
+// Podłącza podpowiedzi i obsługę myszy do kart.
 document.addEventListener("DOMContentLoaded", () => {
   const tooltip = document.getElementById("tooltip");
   const containers = document.querySelectorAll(".container");
 
+  // Dodaje zachowanie podpowiedzi do każdej karty.
   containers.forEach((container) => {
+    // Pokazuje podpowiedź po najechaniu na kartę.
     container.addEventListener("mouseenter", () => {
       tooltip.textContent = "Kliknij, aby obrócić";
       tooltip.style.opacity = 1;
     });
 
+    // Przesuwa podpowiedź razem ze wskaźnikiem myszy.
     container.addEventListener("mousemove", (e) => {
       tooltip.style.left = e.clientX + 15 + "px";
       tooltip.style.top = e.clientY + 15 + "px";
     });
 
+    // Obsługuje podpowiedź po opuszczeniu karty przez wskaźnik.
     container.addEventListener("mouseleave", () => {
       if (!container.classList.add("clicked")) {
         tooltip.style.opacity = 0;
       }
     });
 
+    // Oznacza kartę jako klikniętą i ukrywa podpowiedź.
     container.addEventListener("click", () => {
       container.classList.add("clicked");
       tooltip.style.opacity = 0;
@@ -277,9 +295,11 @@ function isTokenExpired(token) {
   }
 }
 
+// Podłącza przycisk powrotu do gry po rozłączeniu z powodu bezczynności.
 document.addEventListener("DOMContentLoaded", function () {
   document
     .getElementById("afk-return-btn")
+    // Wysyła żądanie powrotu albo ponownie łączy z pokojem.
     .addEventListener("click", function () {
       if (ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: "rejoin_game" }));
@@ -292,6 +312,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
+// Nawiązuje połączenie z pokojem gry i obsługuje wiadomości serwera.
 function connectWebSocket(invitationId) {
   if (afkDisconnected) return;
   var token = localStorage.getItem("access_token");
@@ -330,6 +351,7 @@ function connectWebSocket(invitationId) {
   var socket = new WebSocket(url);
   ws = socket;
 
+  // Po połączeniu przywraca udział w grze i wysyła oczekujące akcje.
   socket.onopen = function () {
     console.log("WebSocket opened");
     if (ws !== socket) return;
@@ -344,6 +366,7 @@ function connectWebSocket(invitationId) {
     }
   };
 
+  // Rozpoznaje wiadomości serwera i aktualizuje pokój, grę lub czat.
   socket.onmessage = function (event) {
     console.log("socket.onmessage received:", event.data);
     if (ws !== socket) return;
@@ -372,6 +395,7 @@ function connectWebSocket(invitationId) {
         };
       }
       opponentName = data.opponent_username || "Gracz";
+      // Znajduje pierwszego gracza innego niż użytkownik.
       var firstOpponent = roomPlayers.find(function (player) {
         return player.id !== myPlayerId;
       });
@@ -400,6 +424,7 @@ function connectWebSocket(invitationId) {
       if (chatPanel) chatPanel.hidden = false;
     } else if (data.type === "game_state") {
       lastAfkGameFinished = Boolean(data.state.gameOver);
+      // Wyszukuje stan użytkownika na liście graczy.
       var me = data.state.players.find(function (player) {
         return player.user_id === myUserId;
       });
@@ -442,6 +467,7 @@ function connectWebSocket(invitationId) {
     }
   };
 
+  // Obsługuje rozłączenie za bezczynność lub planuje ponowne połączenie.
   socket.onclose = function (event) {
     if (ws !== socket) return;
     console.log("Rozłączono z serwerem gier. Kod: " + event.code);
@@ -458,11 +484,13 @@ function connectWebSocket(invitationId) {
     scheduleGameReconnect(invitationId);
   };
 
+  // Zapisuje błąd połączenia WebSocket w konsoli.
   socket.onerror = function (error) {
     console.error("Błąd WebSocket:", error);
   };
 }
 
+// Planuje ponowne połączenie z pokojem po rozłączeniu.
 function scheduleGameReconnect(invitationId) {
   if (afkDisconnected) return;
   if (!isMultiplayer || wsReconnectTimer) return;
@@ -476,12 +504,14 @@ function scheduleGameReconnect(invitationId) {
       Math.ceil(delay / 1000) +
       " s...",
   );
+  // Po opóźnieniu ponawia połączenie z tym samym pokojem.
   wsReconnectTimer = setTimeout(function () {
     wsReconnectTimer = null;
     connectWebSocket(invitationId);
   }, delay);
 }
 
+// Wysyła akcję do pokoju albo kolejkuje wybór klasy do ponownego połączenia.
 function sendGameAction(payload) {
   if (afkDisconnected) return false;
   console.log(`sendGameAction called:`, payload);
@@ -515,9 +545,11 @@ function sendGameAction(payload) {
   return false;
 }
 
+// Zapisuje wybór klasy gracza otrzymany w wiadomości lobby.
 function handleLobbyAction(payload, senderPlayerId) {
   if (payload.type !== "select_class") return;
   if (!Number.isInteger(senderPlayerId) || senderPlayerId < 0) return;
+  // Wyszukuje gracza, który wysłał wybór klasy.
   var sender = roomPlayers.find(function (player) {
     return player.id === senderPlayerId;
   });
@@ -529,15 +561,18 @@ function handleLobbyAction(payload, senderPlayerId) {
   renderLobby();
 }
 
+// Przenosi użytkownika na stronę główną.
 function returnToMainPage() {
   window.location.href = "../index.html";
 }
 
+// Zamyka wybór przeciwnika i wraca na stronę główną.
 function closeChoicePopup() {
   document.body.classList.remove("confirmation-open");
   returnToMainPage();
 }
 
+// Wyświetla okno wyboru klasy gracza.
 function displayClassSelectionPopup() {
   console.log("displayClassSelectionPopup called");
   var overlay = document.querySelector(".overlay");
@@ -558,6 +593,7 @@ function displayClassSelectionPopup() {
   );
 }
 
+// Sprawdza zapisaną grę przed wyświetleniem wyboru klasy.
 function showClassSelectionPopup() {
   if (awaitingSavedSessionCheck) return;
   if (!isMultiplayer || !multiplayerInvitationId) {
@@ -574,11 +610,13 @@ function showClassSelectionPopup() {
       headers: { Authorization: "Bearer " + token },
     },
   )
+    // Sprawdza odpowiedź i odczytuje dane zapisanej gry.
     .then(function (response) {
       if (!response.ok)
         throw new Error("Nie udało się sprawdzić zapisanej gry");
       return response.json();
     })
+    // Wznawia właściwą grę albo pokazuje wybór klasy.
     .then(function (data) {
       if (gameState) return;
       if (String(data.invitation_id) === String(multiplayerInvitationId)) {
@@ -588,12 +626,14 @@ function showClassSelectionPopup() {
       }
       displayClassSelectionPopup();
     })
+    // Zapisuje błąd sprawdzenia i w razie potrzeby pokazuje wybór klasy.
     .catch(function (error) {
       console.error("Błąd sprawdzania zapisanej gry:", error);
       if (!gameState) displayClassSelectionPopup();
     });
 }
 
+// Wyświetla lobby i uruchamia okresowe odświeżanie jego stanu.
 function showLobby() {
   var modal = document.getElementById("lobby-modal");
   if (modal) modal.style.display = "flex";
@@ -602,11 +642,13 @@ function showLobby() {
   lobbyPollTimer = setInterval(refreshLobby, 3000);
 }
 
+// Zapisuje identyfikator pokoju w adresie bez przeładowania strony.
 function keepGameRoomInUrl(roomId) {
   var url = "/plansza/?invite_accepted=" + encodeURIComponent(roomId);
   window.history.replaceState({}, document.title, url);
 }
 
+// Ukrywa lobby i zatrzymuje jego okresowe odświeżanie.
 function hideLobby() {
   var modal = document.getElementById("lobby-modal");
   if (modal) modal.style.display = "none";
@@ -614,6 +656,7 @@ function hideLobby() {
   lobbyPollTimer = null;
 }
 
+// Pobiera stan pokoju, odświeża lobby i w razie potrzeby łączy gospodarza.
 function refreshLobby() {
   if (
     !isMultiplayer ||
@@ -629,10 +672,12 @@ function refreshLobby() {
       },
     },
   )
+    // Sprawdza odpowiedź serwera i odczytuje dane lobby.
     .then(function (response) {
       if (!response.ok) throw new Error("Nie udało się odświeżyć lobby");
       return response.json();
     })
+    // Aktualizuje graczy, listę zaproszeń i połączenie gospodarza.
     .then(function (data) {
       roomPlayers = data.players || [];
       updateMyPlayerSlot();
@@ -645,19 +690,23 @@ function refreshLobby() {
         connectWebSocket(multiplayerInvitationId);
       }
     })
+    // Zapisuje ostrzeżenie o błędzie odświeżenia lobby.
     .catch(function (error) {
       console.warn(error.message);
     });
 }
 
+// Dopasowuje identyfikator lokalnego gracza do listy graczy pokoju.
 function updateMyPlayerSlot() {
   if (myUserId === null) return;
+  // Wyszukuje użytkownika wśród uczestników pokoju.
   var ownPlayer = roomPlayers.find(function (player) {
     return player.user_id === myUserId;
   });
   if (ownPlayer) myPlayerId = ownPlayer.id;
 }
 
+// Wyświetla graczy i zaproszenia oraz aktualizuje przyciski lobby.
 function renderLobby(pendingPlayers) {
   var roster = document.getElementById("lobby-roster");
   var summary = document.getElementById("lobby-summary");
@@ -667,6 +716,7 @@ function renderLobby(pendingPlayers) {
   if (!roster || !startButton) return;
   pendingPlayers = pendingPlayers || [];
   roster.replaceChildren();
+  // Tworzy wiersz lobby dla każdego uczestnika.
   roomPlayers.forEach(function (player) {
     var item = document.createElement("li");
     var name = document.createElement("span");
@@ -679,6 +729,7 @@ function renderLobby(pendingPlayers) {
     item.append(name, status);
     roster.appendChild(item);
   });
+  // Dodaje do listy osoby oczekujące na przyjęcie zaproszenia.
   pendingPlayers.forEach(function (player) {
     var item = document.createElement("li");
     item.textContent = player.username + " - oczekuje";
@@ -686,6 +737,7 @@ function renderLobby(pendingPlayers) {
   });
   var allClassesChosen =
     roomPlayers.length >= 2 &&
+    // Sprawdza, czy uczestnik wybrał klasę.
     roomPlayers.every(function (player) {
       return !!playerClasses[player.user_id];
     });
@@ -703,12 +755,14 @@ function renderLobby(pendingPlayers) {
   startButton.disabled = !allClassesChosen;
 }
 
+// Ukrywa lobby i otwiera wybór klasy.
 function showLobbyClassPicker() {
   var lobby = document.getElementById("lobby-modal");
   if (lobby) lobby.style.display = "none";
   displayClassSelectionPopup();
 }
 
+// Ukrywa okna przygotowania i wyświetla planszę rozpoczętej gry.
 function showStartedGame() {
   if (typeof window.startBoardMusic === "function") window.startBoardMusic();
   hideLobby();
@@ -717,6 +771,7 @@ function showStartedGame() {
   document.body.classList.remove("confirmation-open");
   if (overlay) overlay.style.display = "none";
   if (classPopup) classPopup.style.display = "none";
+  // Pokazuje panel każdego uczestnika rozpoczętej gry.
   gameState.players.forEach(function (player, index) {
     var panel = document.getElementById("gp-p" + (index + 1));
     if (panel) panel.style.display = "flex";
@@ -726,6 +781,7 @@ function showStartedGame() {
   placeTokens();
 }
 
+// Konfiguruje wybór przeciwnika, klasy i obsługę zaproszeń po załadowaniu strony.
 document.addEventListener("DOMContentLoaded", function () {
   var urlParams = new URLSearchParams(window.location.search);
   var inviteAcceptedId = urlParams.get("invite_accepted");
@@ -781,6 +837,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Krok 1a: Wybór bota
   var botBtn = document.getElementById("bot-choice-btn");
   if (botBtn) {
+    // Wybiera grę z botem i otwiera wybór klasy.
     botBtn.addEventListener("click", function () {
       opponentName = "Bot";
       isBotGame = true;
@@ -794,6 +851,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Krok 1b: Wybór znajomego
   var friendBtn = document.getElementById("friend-choice-btn");
   if (friendBtn) {
+    // Otwiera listę znajomych do zaproszenia.
     friendBtn.addEventListener("click", function () {
       isBotGame = false;
       openFriendPicker();
@@ -806,9 +864,11 @@ document.addEventListener("DOMContentLoaded", function () {
     "btn-leniuch": { klasa: "leniuch", nazwa: "Leniucha" },
     "btn-madrala": { klasa: "madrala", nazwa: "Mądralę" },
   };
+  // Podłącza wybór do każdego przycisku klasy.
   Object.keys(klasMap).forEach(function (id) {
     var btn = document.getElementById(id);
     if (!btn) return;
+    // Zapamiętuje wybraną klasę i otwiera potwierdzenie.
     btn.addEventListener("click", function () {
       selectedClass = klasMap[id].klasa;
       if (wyborKlasy) wyborKlasy.textContent = klasMap[id].nazwa;
@@ -816,6 +876,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  // Otwiera lub ukrywa potwierdzenie wyboru klasy.
   function setConfirmationOpen(isOpen) {
     if (!confirmationBox) return;
     if (isOpen) {
@@ -830,11 +891,13 @@ document.addEventListener("DOMContentLoaded", function () {
   var confirmNo = document.getElementById("confirmNo");
   var confirmYes = document.getElementById("confirmYes");
   if (confirmNo) {
+    // Anuluje potwierdzenie, pozostawiając wybór klasy.
     confirmNo.addEventListener("click", function () {
       setConfirmationOpen(false);
     });
   }
   if (confirmYes) {
+    // Potwierdza klasę i rozpoczyna grę z botem lub dołącza do lobby.
     confirmYes.addEventListener("click", function () {
       if (!selectedClass) {
         alert("Wybierz klasę!");
@@ -899,6 +962,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var incDecline = document.getElementById("inc-decline");
 
   if (incAccept) {
+    // Akceptuje otrzymane zaproszenie i łączy użytkownika z pokojem.
     incAccept.addEventListener("click", function () {
       if (!pendingIncomingId) return;
       var token = localStorage.getItem("access_token");
@@ -906,9 +970,11 @@ document.addEventListener("DOMContentLoaded", function () {
         method: "POST",
         headers: { Authorization: "Bearer " + token },
       })
+        // Odczytuje odpowiedź na akceptację zaproszenia.
         .then(function (r) {
           return r.json();
         })
+        // Ukrywa zaproszenie i przygotowuje połączenie z pokojem.
         .then(function (data) {
           document.getElementById("inc-modal").classList.remove("show");
           clearInterval(incomingPollTimer);
@@ -919,6 +985,7 @@ document.addEventListener("DOMContentLoaded", function () {
           pendingIncomingId = null;
           incomingPollTimer = setInterval(checkIncoming, 5000); // ← WZNÓW POLLING
         })
+        // Pokazuje błąd akceptacji zaproszenia.
         .catch(function (e) {
           alert("Błąd: " + e.message);
         });
@@ -926,12 +993,14 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   if (incDecline) {
+    // Odrzuca otrzymane zaproszenie.
     incDecline.addEventListener("click", function () {
       if (!pendingIncomingId) return;
       var token = localStorage.getItem("access_token");
       fetch(API_URL + "/game-invitations/decline/" + pendingIncomingId, {
         method: "POST",
         headers: { Authorization: "Bearer " + token },
+      // Po zakończeniu żądania ukrywa okno i wznawia sprawdzanie zaproszeń.
       }).finally(function () {
         document.getElementById("inc-modal").classList.remove("show");
         pendingIncomingId = null;
@@ -950,6 +1019,7 @@ document.addEventListener("DOMContentLoaded", function () {
 // ZNAJOMI – PICKER + POLLING WYCHODZĄCY
 // ==========================================
 
+// Otwiera okno i pobiera listę znajomych możliwych do zaproszenia.
 function openFriendPicker() {
   var token = localStorage.getItem("access_token");
   if (!token) {
@@ -964,16 +1034,19 @@ function openFriendPicker() {
   fetch(API_URL + "/friends", {
     headers: { Authorization: "Bearer " + token },
   })
+    // Sprawdza odpowiedź i odczytuje listę znajomych.
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     })
+    // Wyświetla znajomych lub informację o pustej liście.
     .then(function (friends) {
       if (!friends.length) {
         list.innerHTML =
           '<p class="fp-empty">Brak znajomych.<br>Dodaj ich w zakładce <a href="../znajomi/">Znajomi</a>!</p>';
       } else {
         list.innerHTML = friends
+          // Tworzy bezpieczny wiersz z przyciskiem zaproszenia znajomego.
           .map(function (f) {
             var safe = escapeHtml(f.username);
             return (
@@ -987,16 +1060,19 @@ function openFriendPicker() {
           .join("");
       }
     })
+    // Wyświetla błąd pobierania znajomych.
     .catch(function (e) {
       list.innerHTML =
         '<p class="fp-error">Błąd: ' + escapeHtml(e.message) + "</p>";
     });
 }
 
+// Ukrywa okno wyboru znajomego.
 function closeFriendPicker() {
   document.getElementById("fp-modal").classList.remove("show");
 }
 
+// Wysyła zaproszenie znajomemu i przygotowuje lobby lub oczekiwanie.
 function inviteFriend(username) {
   var token = localStorage.getItem("access_token");
   closeFriendPicker();
@@ -1019,7 +1095,9 @@ function inviteFriend(username) {
       game_type: "wielka-studencka-batalla",
     }),
   })
+    // Odczytuje odpowiedź na wysłane zaproszenie.
     .then(function (r) {
+      // Obsługuje odpowiedź JSON, w tym istniejące aktywne zaproszenie.
       return r.json().then(function (d) {
         // Jeśli już istnieje aktywne zaproszenie – odzyskaj jego ID
         if (
@@ -1033,6 +1111,7 @@ function inviteFriend(username) {
         return d;
       });
     })
+    // Aktualizuje stan pokoju po wysłaniu zaproszenia.
     .then(function (data) {
       if (!data || !data.invitation_id) return; // już obsłużone przez recoverPendingInvitation
       if (isRoomHost && multiplayerInvitationId) {
@@ -1050,20 +1129,25 @@ function inviteFriend(username) {
       showLobby();
       refreshLobby();
     })
+    // Pokazuje błąd wysyłania zaproszenia.
     .catch(function (e) {
       alert("Błąd: " + e.message);
     });
 }
 
+// Przywraca istniejące oczekujące zaproszenie po ponownej próbie wysłania.
 function recoverPendingInvitation(preferredUsername) {
   var token = localStorage.getItem("access_token");
   return fetch(API_URL + "/game-invitations/my-pending", {
     headers: { Authorization: "Bearer " + token },
   })
+    // Odczytuje listę oczekujących zaproszeń.
     .then(function (r) {
       return r.json();
     })
+    // Przywraca pierwsze oczekujące zaproszenie do tej gry.
     .then(function (list) {
+      // Wybiera zaproszenie dotyczące tej gry.
       var inv = list.find(function (i) {
         return i.game_type === "wielka-studencka-batalla";
       });
@@ -1080,15 +1164,18 @@ function recoverPendingInvitation(preferredUsername) {
     });
 }
 
+// Sprawdza, czy wysłane zaproszenie zostało przyjęte lub odrzucone.
 function pollOutgoing() {
   if (!pendingInvitationId) return;
   var token = localStorage.getItem("access_token");
   fetch(API_URL + "/game-invitations/status/" + pendingInvitationId, {
     headers: { Authorization: "Bearer " + token },
   })
+    // Odczytuje aktualny status wysłanego zaproszenia.
     .then(function (r) {
       return r.json();
     })
+    // Reaguje na przyjęcie, odrzucenie lub wygaśnięcie zaproszenia.
     .then(function (data) {
       if (data.status === "accepted") {
         clearInterval(outgoingPollTimer);
@@ -1113,9 +1200,11 @@ function pollOutgoing() {
         );
       }
     })
+    // Pozostawia obsługę kolejnej próbie sprawdzenia statusu.
     .catch(function () {});
 }
 
+// Anuluje oczekujące zaproszenie i aktualizuje interfejs.
 function cancelInvitation() {
   clearInterval(outgoingPollTimer);
   outgoingPollTimer = null;
@@ -1129,30 +1218,36 @@ function cancelInvitation() {
     method: "POST",
     headers: { Authorization: "Bearer " + token },
   })
+    // Pokazuje komunikat po zakończeniu żądania anulowania.
     .then(function () {
       showCancelToast("Zaproszenie anulowane.");
     })
+    // Pokazuje komunikat również po błędzie żądania anulowania.
     .catch(function () {
       showCancelToast("Zaproszenie anulowane.");
     });
 }
 
+// Wyświetla na krótko komunikat o anulowaniu zaproszenia.
 function showCancelToast(msg) {
   var toast = document.getElementById("cancel-toast");
   if (!toast) return;
   toast.textContent = msg;
   toast.classList.add("show");
+  // Ukrywa komunikat po upływie ustawionego czasu.
   setTimeout(function () {
     toast.classList.remove("show");
   }, 2500);
 }
 
+// Zmienia przycisk znajomych w opcję anulowania i pokazuje stan oczekiwania.
 function setFriendBtnWaiting(username) {
   var btn = document.getElementById("friend-choice-btn");
   var col = document.querySelector(".friends-column");
   if (!btn) return;
   btn.textContent = "Anuluj zaproszenie";
   btn.classList.add("choice-btn-cancel");
+  // Anuluje zaproszenie po kliknięciu przycisku oczekiwania.
   btn.onclick = function () {
     cancelInvitation();
   };
@@ -1166,11 +1261,13 @@ function setFriendBtnWaiting(username) {
   status.textContent = "Oczekiwanie na " + username + "...";
 }
 
+// Przywraca przycisk wyboru znajomego i usuwa stan oczekiwania.
 function resetFriendBtn() {
   var btn = document.getElementById("friend-choice-btn");
   if (btn) {
     btn.textContent = "Wybierz znajomego";
     btn.classList.remove("choice-btn-cancel");
+    // Ponownie otwiera listę znajomych po kliknięciu.
     btn.onclick = function () {
       openFriendPicker();
     };
@@ -1183,27 +1280,33 @@ function resetFriendBtn() {
 // POLLING PRZYCHODZĄCYCH ZAPROSZEŃ
 // ==========================================
 
+// Uruchamia okresowe sprawdzanie otrzymanych zaproszeń.
 function startIncomingPoll() {
   checkIncoming();
   incomingPollTimer = setInterval(checkIncoming, 5000);
 }
 
+// Odtwarza stan pokoju z istniejącego zaproszenia wychodzącego.
 function checkPendingOutgoing() {
   var token = localStorage.getItem("access_token");
   if (!token) return;
   fetch(API_URL + "/game-invitations/my-pending", {
     headers: { Authorization: "Bearer " + token },
   })
+    // Odczytuje oczekujące zaproszenia.
     .then(function (r) {
       return r.json();
     })
+    // Odtwarza lobby na podstawie znalezionego zaproszenia.
     .then(function (list) {
       var inv =
+        // Preferuje zaproszenie będące jednocześnie pokojem gry.
         list.find(function (i) {
           return (
             i.game_type === "wielka-studencka-batalla" && i.id === i.room_id
           );
         }) ||
+        // Jeśli nie ma takiego pokoju, wybiera zaproszenie do tej gry.
         list.find(function (i) {
           return i.game_type === "wielka-studencka-batalla";
         });
@@ -1216,9 +1319,11 @@ function checkPendingOutgoing() {
       showLobby();
       refreshLobby();
     })
+    // Pomija błąd sprawdzenia oczekujących zaproszeń.
     .catch(function () {});
 }
 
+// Sprawdza otrzymane zaproszenia i pokazuje nowe zaproszenie.
 function checkIncoming() {
   var token = localStorage.getItem("access_token");
   if (!token) return;
@@ -1227,10 +1332,13 @@ function checkIncoming() {
   fetch(API_URL + "/game-invitations/received", {
     headers: { Authorization: "Bearer " + token },
   })
+    // Odczytuje otrzymane zaproszenia.
     .then(function (r) {
       return r.json();
     })
+    // Pokazuje zaproszenie, jeśli nie jest już obsługiwane inne.
     .then(function (invs) {
+      // Wyszukuje zaproszenie do tej gry.
       var inv = invs.find(function (i) {
         return i.game_type === "wielka-studencka-batalla";
       });
@@ -1241,10 +1349,13 @@ function checkIncoming() {
         document.getElementById("inc-modal").classList.add("show");
       }
     })
+    // Pozostawia obsługę kolejnej próbie sprawdzenia zaproszeń.
     .catch(function () {});
 }
 
+// Zamienia znaki specjalne na encje HTML przed wstawieniem tekstu.
 function escapeHtml(str) {
+  // Zastępuje każdy znaleziony znak odpowiadającą mu encją HTML.
   return String(str).replace(/[&<>"']/g, function (m) {
     return {
       "&": "&amp;",
@@ -1260,6 +1371,7 @@ function escapeHtml(str) {
 // SILNIK GRY - WIELKA STUDENCKA BATALIA
 // ==========================================
 
+// Odczytuje typ pola planszy na podstawie jego klasy CSS.
 function getCellType(pos) {
   var el = document.querySelector(".c" + pos);
   if (!el) return "sala";
@@ -1283,11 +1395,13 @@ function getCellType(pos) {
   return "sala";
 }
 
+// Zwraca nazwę pola z jego elementu na planszy.
 function getCellName(pos) {
   var el = document.querySelector(".c" + pos);
   return el ? el.textContent : "Sala";
 }
 
+// Określa piętro planszy dla podanej pozycji.
 function getFloor(pos) {
   if (typeof pos !== "number") return 1;
   if (pos >= 84 && pos <= 101) return 3;
@@ -1295,6 +1409,7 @@ function getFloor(pos) {
   return 1;
 }
 
+// Zwraca liczbę kryształów wymaganą na danym piętrze.
 function getCrystalGoal(pos) {
   var floor = getFloor(pos);
   if (floor === 3) return 5; // Pięćo 3: 5 kryształków
@@ -1303,14 +1418,17 @@ function getCrystalGoal(pos) {
 }
 
 var SZANSA_KARTY = [
+  // Przyznaje graczowi punkt zdrowia za stypendium.
   function (p) {
     p.hp += 1;
     return { msg: p.name + ': "Stypendium naukowe!" → +1 HP', p: p };
   },
+  // Odbiera punkt zdrowia za niezaliczone kolokwium, pozostawiając co najmniej 1 HP.
   function (p) {
     p.hp = Math.max(1, p.hp - 1);
     return { msg: p.name + ': "Oblałeś kolokwium!" → -1 HP', p: p };
   },
+  // Przyznaje punkt szczęścia za odwołane zajęcia.
   function (p) {
     p.luck += 1;
     return {
@@ -1318,10 +1436,12 @@ var SZANSA_KARTY = [
       p: p,
     };
   },
+  // Odbiera do dwóch punktów wiedzy za niezapowiedzianą kartkówkę.
   function (p) {
     p.wisdom = Math.max(0, p.wisdom - 2);
     return { msg: p.name + ': "Niespodziewana kartkówka!" → -2 wiedzy', p: p };
   },
+  // Przyznaje dwa punkty wiedzy za znalezione notatki.
   function (p) {
     p.wisdom += 2;
     return {
@@ -1329,10 +1449,12 @@ var SZANSA_KARTY = [
       p: p,
     };
   },
+  // Przyznaje dwie monety za przelew od rodziców.
   function (p) {
     p.coins += 2;
     return { msg: p.name + ': "Przelew od rodziców!" → +2 monety', p: p };
   },
+  // Odbiera do dwóch monet za wyrobienie nowej legitymacji.
   function (p) {
     p.coins = Math.max(0, p.coins - 2);
     return {
@@ -1342,6 +1464,7 @@ var SZANSA_KARTY = [
       p: p,
     };
   },
+  // Przyznaje kryształ i monetę za wygranie konkursu.
   function (p) {
     p.crystals += 1;
     p.coins += 1;
@@ -1366,12 +1489,14 @@ var startModalCallback = null;
 var quizContext = null;
 var quizCardVisible = false;
 
+// Wysyła żądanie rozpoczęcia gry, gdy gospodarz i gracze są gotowi.
 function initMultiplayerGame() {
   if (
     gameState ||
     !isRoomHost ||
     roomPlayers.length < 2 ||
     roomPlayers.length > 4 ||
+    // Sprawdza, czy któryś uczestnik nadal nie ma wybranej klasy.
     roomPlayers.some(function (player) {
       return !playerClasses[player.user_id];
     })
@@ -1381,10 +1506,12 @@ function initMultiplayerGame() {
   showMsg("Uruchamianie gry...");
 }
 
+// Rozpoczyna grę z botem dla wybranej klasy.
 function initGame(playerClass) {
   startBotGame(playerClass);
 }
 
+// Oblicza następne pole gracza, uwzględniając kryształy i przejścia między piętrami.
 function advanceOneStep(player, pos) {
   var floor = getFloor(pos);
   if (floor === 3) {
@@ -1406,6 +1533,7 @@ function advanceOneStep(player, pos) {
   return pos;
 }
 
+// Animuje ruch pionka po kolejnych polach i po zakończeniu wywołuje przekazany callback.
 function animatePlayerMovement(player, path, onComplete) {
   var playerIndex = gameState.players.indexOf(player);
   var isCurrentUser = isMultiplayer
@@ -1425,6 +1553,7 @@ function animatePlayerMovement(player, path, onComplete) {
   var tokenRect = token.getBoundingClientRect();
   proxy.classList.remove("player-token-current");
   shadowProxy.classList.remove("player-token-current");
+  // Ustawia wspólne położenie i rozmiar ruchomego pionka oraz cienia.
   [shadowProxy, proxy].forEach(function (movingToken) {
     movingToken.style.position = "fixed";
     movingToken.style.right = "auto";
@@ -1443,6 +1572,7 @@ function animatePlayerMovement(player, path, onComplete) {
   proxy.style.top = tokenRect.top + "px";
   proxy.style.zIndex = "6000";
   proxy.style.filter = "none";
+  // Usuwa tymczasowy pionek i jego cień używane podczas ruchu.
   function removeMovingTokens() {
     proxy.remove();
     shadowProxy.remove();
@@ -1452,6 +1582,7 @@ function animatePlayerMovement(player, path, onComplete) {
   token.style.visibility = "hidden";
 
   var previousFloor = getFloor(player.pos);
+  // Odtwarza animację fajerwerków nad wskazanym polem.
   function showFirework(cell) {
     var rect = cell.getBoundingClientRect();
     var container = document.createElement("div");
@@ -1468,18 +1599,26 @@ function animatePlayerMovement(player, path, onComplete) {
 
     document.body.appendChild(container);
 
-    var animation = lottie.loadAnimation({
-      container: container,
-      renderer: "svg",
-      loop: false,
-      autoplay: true,
-      path: "/plansza/fireworks.json",
-    });
+    var animation;
+    try {
+      animation = lottie.loadAnimation({
+        container: container,
+        renderer: "svg",
+        loop: false,
+        autoplay: true,
+        path: "/plansza/fireworks.json",
+      });
+    } catch (error) {
+      container.remove();
+      throw error;
+    }
 
+    // Po zakończeniu usuwa odtwarzacz i element animacji.
     animation.addEventListener("complete", function () {
       animation.destroy();
       container.remove();
     });
+    // Zapisuje błąd pobrania animacji i usuwa jej element.
     animation.addEventListener("data_failed", function () {
       console.error("Nie udało się załadować animacji fajerwerków.");
       animation.destroy();
@@ -1487,6 +1626,7 @@ function animatePlayerMovement(player, path, onComplete) {
     });
   }
 
+  // Animuje jeden krok pionka, dostosowując położenie kamery.
   function animateStep(stepIndex) {
     if (stepIndex >= path.length) {
       removeMovingTokens();
@@ -1579,6 +1719,7 @@ function animatePlayerMovement(player, path, onComplete) {
     var animationCompleted = false;
     var animationWatchdog = setTimeout(finishAnimationStep, stepDuration + 500);
 
+    // Kończy bieżący krok, sprawdza zmianę piętra i rozpoczyna następny krok.
     function finishAnimationStep() {
       if (animationCompleted) return;
       animationCompleted = true;
@@ -1597,13 +1738,17 @@ function animatePlayerMovement(player, path, onComplete) {
         boardMap.style.removeProperty("transition-duration");
         boardMap.style.removeProperty("transition-timing-function");
       }
-      if (typeof path[stepIndex] === 'number') {
-    var floor = getFloor(path[stepIndex]);
-    if (floor !== previousFloor) {
-        showFirework(nextCell);
-    }
-    previousFloor = floor;
-}
+      if (typeof path[stepIndex] === "number") {
+        var floor = getFloor(path[stepIndex]);
+        if (floor !== previousFloor) {
+          try {
+            showFirework(nextCell);
+          } catch (error) {
+            console.error("Nie udało się uruchomić animacji fajerwerków.", error);
+          }
+        }
+        previousFloor = floor;
+      }
       animateStep(stepIndex + 1);
     }
 
@@ -1613,6 +1758,7 @@ function animatePlayerMovement(player, path, onComplete) {
   animateStep(0);
 }
 
+// Wyznacza trasę po rzucie i po animacji rozlicza start oraz pole docelowe.
 function executeRoll(val) {
   var player = gameState.players[gameState.turn];
   document.getElementById("dice-num").textContent = val;
@@ -1645,11 +1791,13 @@ function executeRoll(val) {
     movementPath.push(nextPos);
   }
 
+  // Po ruchu zapisuje pozycję i rozlicza przejście przez start.
   animatePlayerMovement(player, movementPath, function () {
     player.pos = currentPos;
     placeTokens();
     updateGamePanel();
 
+    // Rozpoczyna rozliczanie pola po zakończeniu ruchu i obsługi startu.
     function arriveOnField() {
       if (getFloor(player.pos) !== currentFloor)
         player.boughtCrystalThisFloor = false;
@@ -1664,6 +1812,7 @@ function executeRoll(val) {
   });
 }
 
+// Wysyła rzut do serwera albo wykonuje go lokalnie, uwzględniając pominiętą turę.
 function rollDice() {
   if (!gameState || gameState.rolled || gameState.gameOver) return;
   if (isBotGame) {
@@ -1699,6 +1848,7 @@ function rollDice() {
   executeRoll(val);
 }
 
+// Rozlicza czesne przy przejściu przez start i obsługuje bonus lub utratę kryształu.
 function handlePassStart(player, onFinished) {
   var floor = getFloor(player.pos);
   var tuition = floor === 1 ? 3 : 1;
@@ -1762,6 +1912,7 @@ function handlePassStart(player, onFinished) {
   }
 }
 
+// Pokazuje wybór bonusu po opłaceniu czesnego lub losuje bonus przeciwnika.
 function promptStartBonus(player, onFinished) {
   if (player.id === myPlayerId) {
     var floor = getFloor(player.pos);
@@ -1798,6 +1949,7 @@ function promptStartBonus(player, onFinished) {
   }
 }
 
+// Przekazuje lub lokalnie przyznaje wybrany bonus semestralny.
 function claimStartBonus(type) {
   if (isBotGame) {
     document.getElementById("start-modal").style.display = "none";
@@ -1831,6 +1983,7 @@ function claimStartBonus(type) {
   }
 }
 
+// Wykonuje wybraną kartę szansy i rozlicza jej skutki.
 function executeChanceCard(cardIndex) {
   var player = gameState.players[gameState.turn];
   var card = SZANSA_KARTY[cardIndex];
@@ -1861,12 +2014,14 @@ function executeChanceCard(cardIndex) {
   scheduleNextTurn(2000);
 }
 
+// Wyświetla animowaną kartę komunikatu, jeśli funkcja animacji jest dostępna.
 function safeAnimateDiceCard(message) {
   if (typeof animateDiceCard === "function") {
     animateDiceCard(message);
   }
 }
 
+// Rozlicza działanie pola, na którym zatrzymał się gracz.
 function triggerFieldArrival(player) {
   gamePhase = "resolving_field";
   var type = getCellType(player.pos);
@@ -2032,10 +2187,12 @@ function triggerFieldArrival(player) {
   }
 }
 
+// Zgłasza, że rozstrzyganie quizu należy do serwera.
 function triggerQuiz() {
   console.error("Quiz rozstrzyga serwer.");
 }
 
+// Animuje kartę pytania, a następnie wywołuje obsługę quizu.
 function triggerQuizAnimated(player, quizType) {
   const stack = document.querySelector(".k32 .card-top");
   const flight = document.querySelector(".question-card-flight");
@@ -2085,25 +2242,30 @@ function triggerQuizAnimated(player, quizType) {
       fill: "forwards",
     },
   );
+  // Po animacji karty ukrywa ją i przekazuje obsługę quizu dalej.
   setTimeout(function () {
     flight.style.display = "none";
     triggerQuiz(player, quizType);
   }, 900);
 }
 
+// Wyświetla pytanie, odpowiedzi i dostępne podpowiedzi oraz obsługuje wybór odpowiedzi.
 function renderQuizModal(q, number, total, hiddenAnswers, player, onAnswer) {
   document.getElementById("quiz-card-question-text").innerHTML =
     `<strong>Pytanie ${number} z ${total}:</strong><br><br>${q.q}`;
   var answersContainer = document.getElementById("quiz-card-answers-container");
   answersContainer.innerHTML = "";
+  // Tworzy przycisk dla każdej odpowiedzi na pytanie.
   q.a.forEach(function (ans, index) {
     var btn = document.createElement("button");
     btn.className = "";
     btn.innerHTML = `<span style="color:#402462; font-weight:bold; margin-right:8px;">
                 ${String.fromCharCode(65 + index)}:
             </span> ${ans}`;
+    // Blokuje odpowiedzi i rozpoczyna zamykanie karty po wyborze.
     btn.onclick = function () {
       if (btn.disabled) return;
+      // Blokuje każdy przycisk odpowiedzi.
       answersContainer.querySelectorAll("button").forEach(function (button) {
         button.disabled = true;
       });
@@ -2117,6 +2279,7 @@ function renderQuizModal(q, number, total, hiddenAnswers, player, onAnswer) {
       if (currentTransform === "none") {
         currentTransform = "translateY(0)";
       }
+      // Po krótkiej przerwie animuje zniknięcie karty.
       setTimeout(function () {
         var animation = flight.animate(
           [
@@ -2135,7 +2298,9 @@ function renderQuizModal(q, number, total, hiddenAnswers, player, onAnswer) {
             fill: "forwards",
           },
         );
+        // Po animacji planuje ukrycie karty i przekazanie odpowiedzi.
         animation.onfinish = function () {
+          // Resetuje wygląd karty i przekazuje indeks wybranej odpowiedzi.
           setTimeout(function () {
             card.style.display = "none";
             flight.style.transform = "";
@@ -2148,6 +2313,7 @@ function renderQuizModal(q, number, total, hiddenAnswers, player, onAnswer) {
     };
     answersContainer.appendChild(btn);
   });
+  // Wyszarza odpowiedzi ukryte przez użycie podpowiedzi.
   (hiddenAnswers || []).forEach(function (index) {
     var hiddenButton = answersContainer.children[index];
 
@@ -2184,6 +2350,7 @@ function renderQuizModal(q, number, total, hiddenAnswers, player, onAnswer) {
   }
 }
 
+// Animuje przelot i odwrócenie karty pytania.
 function animateQuizCard() {
   const stack = document.querySelector(".k32 .card-top");
   const flight = document.querySelector(".question-card-flight");
@@ -2198,7 +2365,9 @@ function animateQuizCard() {
   const endX = window.innerWidth / 2;
   const endY = window.innerHeight / 2;
   const startScale = Math.min(0.65, rect.width / 420);
+  // Anuluje poprzednie animacje przelotu karty.
   flight.getAnimations().forEach((animation) => animation.cancel());
+  // Anuluje poprzednie animacje odwracania karty.
   inner.getAnimations().forEach((animation) => animation.cancel());
   flight.style.left = startX + "px";
   flight.style.top = startY + "px";
@@ -2236,6 +2405,7 @@ function animateQuizCard() {
   return Promise.all([flightAnimation.finished, flipAnimation.finished]);
 }
 
+// Przekazuje użycie podpowiedzi serwerowi lub lokalnie ukrywa dwie błędne odpowiedzi.
 function useQuiz1Hint() {
   if (isBotGame) {
     mpSend({ type: "use_hint" });
@@ -2258,9 +2428,11 @@ function useQuiz1Hint() {
   var q = quizContext.questions[quizContext.answered];
   var correctIndex = q.c;
   var wrongIndices = [];
+  // Zbiera indeksy odpowiedzi innych niż poprawna.
   q.a.forEach(function (_, i) {
     if (i !== correctIndex) wrongIndices.push(i);
   });
+  // Losowo przestawia indeksy błędnych odpowiedzi.
   wrongIndices.sort(function () {
     return 0.5 - Math.random();
   });
@@ -2281,6 +2453,7 @@ function useQuiz1Hint() {
 var diceCardCanClose = false;
 let diceCardCloseTimer = null;
 
+// Pokazuje i animuje kartę komunikatu, planując jej zamknięcie.
 function animateDiceCard(message) {
   const stack = document.querySelector(".k35 .card-top");
   const flight = document.querySelector(".dice-card-flight");
@@ -2298,7 +2471,9 @@ function animateDiceCard(message) {
   const endX = window.innerWidth / 2;
   const endY = window.innerHeight / 2;
   const startScale = Math.min(0.65, rect.width / 420);
+  // Anuluje poprzednie animacje przelotu karty komunikatu.
   flight.getAnimations().forEach((animation) => animation.cancel());
+  // Anuluje poprzednie animacje odwracania karty komunikatu.
   inner.getAnimations().forEach((animation) => animation.cancel());
   flight.style.left = startX + "px";
   flight.style.top = startY + "px";
@@ -2334,9 +2509,11 @@ function animateDiceCard(message) {
     },
   );
   return Promise.all([flightAnimation.finished, flipAnimation.finished]).then(
+    // Po pokazaniu karty umożliwia jej zamknięcie i ustawia licznik.
     () => {
       diceCardCanClose = true;
       clearTimeout(diceCardCloseTimer);
+      // Automatycznie zamyka kartę po ustalonym czasie.
       diceCardCloseTimer = setTimeout(() => {
         closeDiceCard();
       }, 3000);
@@ -2345,6 +2522,7 @@ function animateDiceCard(message) {
   );
 }
 
+// Animuje zamknięcie widocznej karty komunikatu i resetuje jej położenie.
 function closeDiceCard() {
   const flight = document.querySelector(".dice-card-flight");
   const inner = document.querySelector(".dice-card-inner");
@@ -2358,7 +2536,9 @@ function closeDiceCard() {
   }
   diceCardCanClose = false;
   clearTimeout(diceCardCloseTimer);
+  // Anuluje aktywne animacje przelotu karty.
   flight.getAnimations().forEach((anim) => anim.cancel());
+  // Anuluje aktywne animacje odwracania karty.
   inner.getAnimations().forEach((anim) => anim.cancel());
   inner.style.transform = "rotateY(180deg)";
   const centerX = window.innerWidth / 2;
@@ -2382,6 +2562,7 @@ function closeDiceCard() {
       fill: "forwards",
     },
   );
+  // Po zakończeniu przelotu ukrywa kartę i resetuje jej styl.
   return flightAnimation.finished.then(() => {
     flight.style.display = "none";
     flight.style.left = "";
@@ -2391,10 +2572,12 @@ function closeDiceCard() {
   });
 }
 
+// Podłącza jednorazowo obsługę zamknięcia karty po kliknięciu.
 function bindDiceCardClick() {
   const flight = document.querySelector(".dice-card-flight");
   if (!flight || flight.dataset.diceBound === "1") return;
   flight.dataset.diceBound = "1";
+  // Zatrzymuje propagację kliknięcia i zamyka kartę.
   flight.addEventListener("click", function (e) {
     e.stopPropagation();
     closeDiceCard();
@@ -2410,6 +2593,7 @@ if (document.readyState === "loading") {
 window.animateDiceCard = animateDiceCard;
 window.closeDiceCard = closeDiceCard;
 
+// Wyświetla dziekanat i dostosowuje dostępne akcje do stanu gracza.
 function openDziekanatModal(player) {
   var obronaBtn = document.getElementById("dk-btn-obrona");
   obronaBtn.style.display =
@@ -2426,10 +2610,12 @@ function openDziekanatModal(player) {
   document.getElementById("dziekanat-modal").style.display = "flex";
 }
 
+// Otwiera dziekanat dla gracza o identyfikatorze zero.
 function triggerDziekanat(player) {
   if (player.id === 0) openDziekanatModal(player);
 }
 
+// Zamyka dziekanat i przekazuje wyjście serwerowi albo planuje następną turę.
 function closeDziekanatModal() {
   document.getElementById("dziekanat-modal").style.display = "none";
   if (isBotGame || isMultiplayer) {
@@ -2439,6 +2625,7 @@ function closeDziekanatModal() {
   }
 }
 
+// Wysyła wybraną akcję dziekanatu do serwera i zamyka okno.
 function applyDziekanat(action) {
   if (isBotGame || isMultiplayer) {
     document.getElementById("dziekanat-modal").style.display = "none";
@@ -2447,6 +2634,7 @@ function applyDziekanat(action) {
   }
 }
 
+// Kończy grę i wyświetla wynik lub dyplom zwycięzcy.
 function triggerVictory(winner) {
   gameState.gameOver = true;
   gameState.rolled = true;
@@ -2483,16 +2671,19 @@ function triggerVictory(winner) {
   }
 }
 
+// Planuje rozpoczęcie następnej tury po podanym opóźnieniu.
 function scheduleNextTurn(delay) {
   if (!gameState) return;
   var scheduledTurnNumber = Number.isInteger(gameState.turnNumber)
     ? gameState.turnNumber
     : 0;
+  // Rozpoczyna następną turę, jeśli numer tury nadal się zgadza.
   setTimeout(function () {
     nextTurn(scheduledTurnNumber);
   }, delay);
 }
 
+// Przechodzi do następnego gracza, pomijając nieaktualne wywołania.
 function nextTurn(expectedTurnNumber) {
   if (gameState.gameOver) return;
   var currentTurnNumber = Number.isInteger(gameState.turnNumber)
@@ -2524,6 +2715,7 @@ var boardCameraX = 0;
 var boardCameraY = 0;
 var isPlayerMoving = false;
 
+// Oblicza najmniejsze powiększenie, przy którym plansza mieści się w oknie.
 function getMinBoardZoom(board, boardMap) {
   var frameWidth = board.offsetWidth - boardMap.offsetWidth;
   var frameHeight = board.offsetHeight - boardMap.offsetHeight;
@@ -2536,6 +2728,7 @@ function getMinBoardZoom(board, boardMap) {
   );
 }
 
+// Stosuje aktualne powiększenie i przesunięcie kamery planszy.
 function updateBoardCamera(boardMap) {
   boardMap.classList.toggle("room-backgrounds-visible", boardZoom >= 1.2);
   if (boardZoom === 1 && boardCameraX === 0 && boardCameraY === 0) {
@@ -2552,11 +2745,13 @@ function updateBoardCamera(boardMap) {
     ")";
 }
 
+// Odczytuje punkt odniesienia transformacji mapy planszy.
 function getBoardTransformOrigin(boardMap) {
   var values = getComputedStyle(boardMap).transformOrigin.split(" ");
   return { x: parseFloat(values[0]), y: parseFloat(values[1]) };
 }
 
+// Podłącza przybliżanie planszy kółkiem myszy i obsługę zmiany rozmiaru okna.
 function initializeBoardZoom() {
   var board = document.querySelector(".board");
   var boardMap = board && board.querySelector(".board-map");
@@ -2564,6 +2759,7 @@ function initializeBoardZoom() {
 
   board.addEventListener(
     "wheel",
+    // Zmienia skalę planszy kółkiem myszy i centruje widok na pionku.
     function (event) {
       if (isPlayerMoving) {
         event.preventDefault();
@@ -2641,6 +2837,7 @@ function initializeBoardZoom() {
     { passive: false },
   );
 
+  // Dostosowuje minimalną skalę i położenie planszy po zmianie rozmiaru okna.
   window.addEventListener("resize", function () {
     if (boardZoom === 1 && boardCameraX === 0 && boardCameraY === 0) return;
     var minZoom = getMinBoardZoom(board, boardMap);
@@ -2653,12 +2850,15 @@ function initializeBoardZoom() {
   });
 }
 
+// Rozmieszcza pionki graczy na polach według aktualnego stanu gry.
 function placeTokens() {
   if (isPlayerMoving) return;
+  // Usuwa stary pionek przed odtworzeniem wszystkich pionków.
   document.querySelectorAll(".player-token").forEach(function (t) {
     t.remove();
   });
   if (!gameState) return;
+  // Tworzy i umieszcza pionek dla kolejnego gracza.
   gameState.players.forEach(function (p, i) {
     var selector = typeof p.pos === "string" ? "." + p.pos : ".c" + p.pos;
     var cell = document.querySelector(selector);
@@ -2684,6 +2884,7 @@ function placeTokens() {
   });
 }
 
+// Aktualizuje panele graczy, ich statystyki i dostępność rzutu kostką.
 function updateGamePanel() {
   if (!gameState) return;
   var diceButton = document.getElementById("dice-btn");
@@ -2694,6 +2895,7 @@ function updateGamePanel() {
       (isMultiplayer ? gameState.turn !== myPlayerId : gameState.turn !== 0);
   }
 
+  // Aktualizuje panel, awatar i statystyki kolejnego gracza.
   gameState.players.forEach(function (player, index) {
     var panel = document.getElementById("gp-p" + (index + 1));
     if (panel) panel.style.display = "flex";
@@ -2741,6 +2943,7 @@ function updateGamePanel() {
   }
 }
 
+// Wyświetla statystyki gracza i oznacza ich zmiany względem poprzedniego stanu.
 function renderStatBar(id, player, prev) {
   var el = document.getElementById(id);
   if (!el) return;
@@ -2826,6 +3029,7 @@ function renderStatBar(id, player, prev) {
     "</span>";
 }
 
+// Tworzy znacznik HTML pokazujący zmianę wartości statystyki.
 function getDelta(oldVal, newVal) {
   var d = newVal - oldVal;
   if (d === 0) return "";
@@ -2839,6 +3043,7 @@ function getDelta(oldVal, newVal) {
   );
 }
 
+// Wyświetla komunikat w panelu gry.
 function showMsg(text) {
   var el = document.getElementById("gp-msg");
   if (el) el.textContent = text;
@@ -2848,9 +3053,11 @@ initializeBoardZoom();
 
 var chatMessagesById = new Map();
 
+// Dodaje poprawne wiadomości historii czatu i odświeża ich widok.
 function addChatHistory(messages) {
   if (!Array.isArray(messages)) return;
 
+  // Dodaje wiadomość do historii, jeśli zawiera wymagane pola.
   messages.forEach(function (message) {
     if (
       message &&
@@ -2865,6 +3072,7 @@ function addChatHistory(messages) {
   renderChatMessages();
 }
 
+// Dodaje pojedynczą poprawną wiadomość czatu i odświeża jego widok.
 function addChatMessage(message) {
   if (
     !message ||
@@ -2879,23 +3087,27 @@ function addChatMessage(message) {
   renderChatMessages();
 }
 
+// Wyświetla ostatnie 50 wiadomości czatu w kolejności identyfikatorów.
 function renderChatMessages() {
   var container = document.getElementById("chat-messages");
   if (!container) return;
 
   var messages = Array.from(chatMessagesById.values())
+    // Sortuje wiadomości według identyfikatora.
     .sort(function (a, b) {
       return a.id - b.id;
     })
     .slice(-50);
 
   chatMessagesById.clear();
+  // Zachowuje w pamięci wyłącznie wiadomości wybrane do wyświetlenia.
   messages.forEach(function (message) {
     chatMessagesById.set(message.id, message);
   });
 
   container.textContent = "";
 
+  // Tworzy element widoku dla każdej wiadomości.
   messages.forEach(function (message) {
     var item = document.createElement("div");
     item.className = "game-chat-message";
@@ -2926,6 +3138,7 @@ function renderChatMessages() {
   container.scrollTop = container.scrollHeight;
 }
 
+// Podłącza formularz czatu po załadowaniu strony.
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("game-chat-form");
   var input = document.getElementById("chat-input");
@@ -2933,6 +3146,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (!form || !input || !status) return;
 
+  // Wysyła niepustą wiadomość przez aktywne połączenie gry.
   form.addEventListener("submit", function (event) {
     event.preventDefault();
 
