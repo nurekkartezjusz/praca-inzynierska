@@ -333,6 +333,15 @@ python -m alembic history
 - ✅ Profil użytkownika i statystyki
 - 🔄 Wielka Studencka Batalla (w rozwoju)
 
+Na początku gry plansza próbuje uruchomić playlistę YouTube. Jeśli przeglądarka
+zablokuje automatyczne odtwarzanie, uruchom je przyciskiem w odtwarzaczu.
+Ikona nuty pauzuje i wznawia muzykę, a przycisk „Odtwarzacz” otwiera panel
+YouTube. Ikona głośnika wycisza i przywraca zarówno muzykę, jak i kliknięcia.
+Odtwarzanie muzyki wymaga dostępu do YouTube i możliwości
+osadzania utworów; blokowanie treści może uniemożliwić odtwarzanie.
+Jeśli serwer produkcyjny lub proxy ustawia dodatkowy nagłówek CSP, musi również
+zezwalać na skrypty i ramki z `https://www.youtube.com` na stronie planszy.
+
 ## 🔒 Bezpieczeństwo
 
 - Hasła hashowane przy użyciu Argon2

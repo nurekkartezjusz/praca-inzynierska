@@ -50,10 +50,13 @@ async def add_security_headers(request, call_next):
     else:
         response.headers["Cache-Control"] = "no-cache"
 
-    # Najpierw testuj CSP w trybie raportowania — nie blokuje zasobów strony.
+    is_board = request.url.path in ("/plansza/", "/plansza/index.html")
+    script_sources = "'self' https://www.youtube.com" if is_board else "'self'"
+    frame_sources = "'self' https://www.youtube.com" if is_board else "'self'"
     response.headers["Content-Security-Policy"] = (
     "default-src 'self'; "
-    "script-src 'self'; "
+    f"script-src {script_sources}; "
+    f"frame-src {frame_sources}; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com; "
     "object-src 'none'; "

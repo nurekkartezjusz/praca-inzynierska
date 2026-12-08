@@ -740,6 +740,95 @@ body {
     align-items: center;
     gap: 25px;
 }
+.music-control{
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.music-toggle{
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.music-toggle:focus-visible,
+.music-panel-toggle:focus-visible,
+.music-play-toggle:focus-visible{
+    outline: 3px solid #402462;
+    outline-offset: 3px;
+}
+.music-panel-toggle{
+    padding: 5px;
+    border: 2px solid #000;
+    background: rgba(255,255,255,0.25);
+    color: #26292c;
+    font: inherit;
+    cursor: pointer;
+}
+#music-toggle[aria-pressed="false"] img{
+    opacity: .55;
+}
+.music-mute-toggle[aria-pressed="true"]::after{
+    content: "";
+    position: absolute;
+    width: 36px;
+    height: 3px;
+    background: #e31b36;
+    transform: rotate(-45deg);
+    box-shadow: 0 0 1px #fff;
+}
+.music-mute-toggle{
+    position: relative;
+}
+.music-player{
+    position: absolute;
+    top: 46px;
+    right: 0;
+    z-index: 1100;
+    width: 260px;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 3px solid #000;
+    background: rgba(20,30,80,0.97);
+    box-shadow: inset 2px 2px 0 rgba(255,255,255,0.2), 3px 3px 0 #000;
+    color: #fff;
+    text-align: center;
+}
+.music-player[hidden]{
+    display: none;
+}
+.music-player-title{
+    margin: 0 0 8px;
+    font-weight: bold;
+}
+#music-player-frame{
+    width: 234px;
+    height: 200px;
+    margin: 0 auto 8px;
+}
+#music-player-frame iframe{
+    display: block;
+    max-width: 100%;
+}
+.music-play-toggle{
+    padding: 8px 12px;
+    border: 2px solid #000;
+    background: #e0d4f3;
+    box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
+    color: #26292c;
+    font: inherit;
+    cursor: pointer;
+}
+.music-play-toggle:disabled{
+    cursor: wait;
+    opacity: .7;
+}
+.music-player-status{
+    min-height: 16px;
+    margin: 8px 0 0;
+    color: #ffd166;
+    font-size: 12px;
+}
 .menu-btn{
     background: rgba(255,255,255,0.25);
     backdrop-filter: blur(15px) saturate(180%);
@@ -1647,6 +1736,10 @@ span.s-coi{
 }
 
 @media (max-width: 600px) {
+    .music-player{
+        width: min(260px, calc(100vw - 24px));
+    }
+
     .game-chat {
         right: 10px;
         bottom: 10px;

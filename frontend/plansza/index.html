@@ -25,12 +25,21 @@
 </button>
     </div>
     <div class="top-menu">
-        <div class="menu-icon">
-            <img src="../plansza/menu_img/music-note.png" alt="Muzyka">
+        <div class="music-control">
+            <button id="music-toggle" class="menu-icon music-toggle" type="button" aria-label="Odtwórz muzykę" aria-pressed="false" title="Odtwórz muzykę">
+                <img src="../plansza/menu_img/music-note.png" alt="">
+            </button>
+            <button id="music-panel-toggle" class="music-panel-toggle" type="button" aria-expanded="false" aria-controls="music-player" hidden>Odtwarzacz</button>
+            <div id="music-player" class="music-player" hidden>
+                <p class="music-player-title">Muzyka z playlisty</p>
+                <div id="music-player-frame"></div>
+                <button id="music-play-toggle" class="music-play-toggle" type="button" disabled>Ładowanie odtwarzacza...</button>
+                <p id="music-player-status" class="music-player-status" role="status" aria-live="polite"></p>
+            </div>
         </div>
-        <div class="menu-icon">
-            <img src="../plansza/menu_img/volume.png" alt="Dźwięk">
-        </div>
+        <button id="music-mute-toggle" class="menu-icon music-toggle music-mute-toggle" type="button" aria-label="Wycisz dźwięk" aria-pressed="false" title="Wycisz dźwięk">
+            <img src="../plansza/menu_img/volume.png" alt="">
+        </button>
         <a href="../zasady/zasady.html" class="menu-icon" target="_blank" rel="noopener" title="Zasady gry">
             <img src="../plansza/menu_img/book.png" alt="Zasady gry">
         </a>
@@ -719,5 +728,6 @@
 <script src="events.js"></script>
 <script src="script.js"></script>
 <script src="multiplayer.js"></script>
+<script src="music.js"></script>
 </body>
 </html>

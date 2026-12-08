@@ -627,6 +627,7 @@ function showLobbyClassPicker() {
 }
 
 function showStartedGame() {
+    if (typeof window.startBoardMusic === 'function') window.startBoardMusic();
     hideLobby();
     var overlay = document.querySelector('.overlay');
     var classPopup = document.querySelector('.class-popup');
