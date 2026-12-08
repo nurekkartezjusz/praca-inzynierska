@@ -153,6 +153,15 @@ class BonusAndTurnTests(unittest.TestCase):
             engine.apply(game.state, game.phase, {"type": "cheat"}, 0)
 
 class AfkTests(unittest.TestCase):
+    def test_expired_zero_hp_turn_loses_crystal(self):
+        game = make_game()
+        game.state["players"][0].update(hp=0, crystals=1)
+
+        result = engine.expire_turn(game.state)
+
+        self.assertEqual(result.state["players"][0]["crystals"], 0)
+        self.assertIn("hp_crystal_lost", [event["type"] for event in result.events])
+
     def test_two_players_awards_win(self):
         game = make_game()
         result = engine.expire_turn(game.state)

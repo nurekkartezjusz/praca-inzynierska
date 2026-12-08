@@ -19,6 +19,30 @@ HINT_HIDDEN_ANSWERS = 2
 CRYSTALS_FOR_DEFENCE = 30
 
 
+def _new_quiz(player, floor: int, count: int, rng) -> dict:
+    history = player.setdefault("seenQuestions", [])
+    questions = pick_questions(
+        player["klass"],
+        floor,
+        count,
+        rng,
+        seen_question_ids=history,
+        luck=player.get("luck", 0),
+    )
+    seen = set(history)
+    for question in questions:
+        if question.id not in seen:
+            history.append(question.id)
+            seen.add(question.id)
+    return {
+        "questions": [question.id for question in questions],
+        "answered": 0,
+        "correct": 0,
+        "hidden": [],
+        "wisdom_used": False,
+    }
+
+
 def _card_gain(stat: str, amount: int):
     def apply(player):
         player[stat] += amount
@@ -39,7 +63,7 @@ def _card_competition(player):
 # Kolejność ma znaczenie: indeks karty trafia do zdarzenia `chance_card`.
 CHANCE_CARDS = (
     _card_gain("hp", 1),
-    _card_loss("hp", 1, 1),
+    _card_loss("hp", 1, 0),
     _card_gain("luck", 1),
     _card_loss("wisdom", 2, 0),
     _card_gain("wisdom", 2),
@@ -66,8 +90,7 @@ def resolve_field(state, phase, resume, action, player, rng) -> Result:
     events = [{"type": "field", "player_id": player["id"], "cell": cell}]
 
     if cell in QUIZ_QUESTIONS_PER_CELL:
-        questions = pick_questions(player["klass"], floor, QUIZ_QUESTIONS_PER_CELL[cell], rng)
-        quiz = {"questions": [q.id for q in questions], "answered": 0, "correct": 0, "hidden": []}
+        quiz = _new_quiz(player, floor, QUIZ_QUESTIONS_PER_CELL[cell], rng)
         return Result(state, AWAITING_QUIZ, events, {"quiz": quiz})
     if cell == "dziekanat":
         return Result(state, AWAITING_DZIEKANAT, events)
@@ -90,8 +113,7 @@ def resolve_field(state, phase, resume, action, player, rng) -> Result:
                 player["skipTurnsLeft"] = 3
         else:
             # Po 2 praktykach - pole staje się zwykłą salą (pytanie)
-            questions = pick_questions(player["klass"], floor, QUIZ_QUESTIONS_PER_CELL["sala"], rng)
-            quiz = {"questions": [q.id for q in questions], "answered": 0, "correct": 0, "hidden": []}
+            quiz = _new_quiz(player, floor, QUIZ_QUESTIONS_PER_CELL["sala"], rng)
             return Result(state, AWAITING_QUIZ, events, {"quiz": quiz})
     elif cell == "strefarelaksu":
         player["luck"] += 1
@@ -99,6 +121,7 @@ def resolve_field(state, phase, resume, action, player, rng) -> Result:
         if floor != 1:
             player["hp"] += 1
     elif cell == "piwnica":
+        player["hp"] = max(0, player["hp"] - 1)
         player["skipTurnsLeft"] = 1
     elif cell == "automaty":
         if player["coins"] >= 1:
@@ -194,6 +217,31 @@ def quiz_hint(state, phase, resume, action, player, rng) -> Result:
     return Result(state, AWAITING_QUIZ, [{"type": "hint_used", "player_id": player["id"], "hidden": quiz["hidden"]}], resume)
 
 
+def quiz_wisdom(state, phase, resume, action, player, rng) -> Result:
+    require_phase(phase, AWAITING_QUIZ)
+    quiz = resume["quiz"]
+    if quiz.get("wisdom_used", False):
+        raise IllegalAction("Mądrość została już użyta w tym quizie")
+    if quiz["hidden"]:
+        raise IllegalAction("W tym pytaniu użyto już podpowiedzi")
+    if player["wisdom"] < 1:
+        raise IllegalAction("Brak punktów mądrości")
+
+    question = get_question(quiz["questions"][quiz["answered"]])
+    wrong = [i for i in range(len(question.answers)) if i != question.correct]
+    hidden = rng.choice(wrong)
+    player["wisdom"] -= 1
+    quiz["hidden"] = [hidden]
+    quiz["wisdom_used"] = True
+    event = {
+        "type": "wisdom_used",
+        "player_id": player["id"],
+        "hidden": quiz["hidden"],
+        "wisdom_left": player["wisdom"],
+    }
+    return Result(state, AWAITING_QUIZ, [event], resume)
+
+
 def _dziekanat_prepay(player):
     if player["coins"] < 1 or player["tempCzesnePaid"]:
         raise IllegalAction("Nie można opłacić czesnego z góry")
@@ -271,6 +319,7 @@ def public_resume(phase: str, resume: dict) -> dict:
         "number": quiz["answered"] + 1,
         "total": len(quiz["questions"]),
         "hidden": quiz["hidden"],
+        "wisdom_used": quiz.get("wisdom_used", False),
     }}
 
 
@@ -278,6 +327,7 @@ HANDLERS = {
     "resolve_field": resolve_field,
     "answer": quiz_answer,
     "use_hint": quiz_hint,
+    "use_wisdom": quiz_wisdom,
     "library_exchange": library_exchange,
     "dziekanat": dziekanat,
 }

@@ -241,6 +241,8 @@ function mpDescribeEvent(ev, name, player, finalState) {
                 : '🪙 ' + name + ' mija Start i płaci czesne: ' + ev.amount, 1000];
         case 'crystal_lost':
             return ['⚠️ Brak monet na czesne (' + ev.tuition + ')! ' + name + ' traci 1 kryształek!', 1500];
+        case 'hp_crystal_lost':
+            return ['💔 ' + name + ' ma 0 HP i traci 1 kryształek. Pozostało: ' + ev.crystals_left, 1500];
         case 'relegated':
             return ['📉 ' + name + ' ma 0 kryształków! Zostaje cofnięty/a na pole ' + ev.pos + '.', 1500];
         case 'bonus_claimed':
@@ -256,6 +258,8 @@ function mpDescribeEvent(ev, name, player, finalState) {
                 : '📖 ' + name + ' odmawia wymiany w bibliotece.', 1500];
         case 'hint_used':
             return ['💡 Użyto podpowiedzi! Ukryto 2 błędne odpowiedzi.', 0];
+        case 'wisdom_used':
+            return ['🧠 ' + name + ' używa 1 punktu mądrości i usuwa błędną odpowiedź.', 0];
         case 'quiz_finished':
             return ['🏁 Quiz zakończony: ' + ev.score + '/' + ev.total + '. Nagroda: +' + ev.crystals +
                 ' 💎, +' + ev.coins + ' 🪙', 1500];
@@ -283,7 +287,7 @@ function mpDescribeField(cell, name, player) {
                 ? '🥪 Stołówka na parterze jest zamknięta! Brak bonusów.'
                 : '🥪 ' + name + ' w stołówce: Pożywny obiad regeneruje zdrowie! +1 HP! ♥', 1200];
         case 'piwnica':
-            return ['🚬 Przerwa na dworze: Tracisz 1 kolejkę!', 1200];
+            return ['🚬 ' + name + ' na podwórku traci 1 HP i 1 kolejkę!', 1200];
         case 'automaty':
             return ['🥤 ' + name + ' na polu automatów.', 1200];
         case 'start':
@@ -370,7 +374,7 @@ function mpSyncPhase(resume, allowAuto) {
         case 'awaiting_quiz':
             if (mine && resume.quiz) {
                 renderQuizModal(resume.quiz.question, resume.quiz.number, resume.quiz.total,
-                    resume.quiz.hidden, current, mpAnswerQuiz);
+                    resume.quiz.hidden, resume.quiz.wisdom_used, current, mpAnswerQuiz);
             } else {
                 showMsg('⏳ Gracz ' + current.name + ' odpowiada na pytania naukowe...');
             }

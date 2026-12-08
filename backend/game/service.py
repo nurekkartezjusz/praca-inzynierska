@@ -148,6 +148,7 @@ def apply_action(db: Session, room_id: int, user_id: int, action: dict) -> tuple
         manual_decision = action_type in {
             "answer",
             "use_hint",
+            "use_wisdom",
             "claim_bonus",
             "library_exchange",
             "dziekanat",

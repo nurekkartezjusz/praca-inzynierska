@@ -1,4 +1,15 @@
-from sqlalchemy import Column, Integer, String, DateTime, Text, ForeignKey, Enum, UniqueConstraint
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from database import Base
 from datetime import datetime, timezone
@@ -28,6 +39,7 @@ class User(Base):
     reset_token = Column(String, nullable=True)
     reset_token_expires = Column(DateTime(timezone=True), nullable=True)
     avatar = Column(Text, nullable=True)  # JSON z konfiguracją awatara
+    rules_acknowledged = Column(Boolean, nullable=False, default=False, server_default=false())
 
 
 class Friendship(Base):

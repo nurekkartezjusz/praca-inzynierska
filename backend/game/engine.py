@@ -44,6 +44,7 @@ def new_game(players: list[dict]) -> Result:
             "hasShortenCard": False,
             "boughtCrystalThisFloor": False,
             "hints": 0,
+            "seenQuestions": [],
             "practicesCompleted": 0,
             "afk": False,
         })
@@ -144,10 +145,23 @@ def next_active_player(state: dict, current: int) -> int:
 
 def _end_turn(state, phase, resume, action, player, rng) -> Result:
     require_phase(phase, TURN_RESOLUTION)
+    events = []
+    _apply_zero_hp_penalty(player, events)
     state["turn"] = next_active_player(state, state["turn"])
     state["turnNumber"] += 1
     state["rolled"] = False
-    return Result(state, AWAITING_ROLL, [{"type": "turn_changed", "turn": state["turn"]}])
+    events.append({"type": "turn_changed", "turn": state["turn"]})
+    return Result(state, AWAITING_ROLL, events)
+
+
+def _apply_zero_hp_penalty(player: dict, events: list[dict]) -> None:
+    if player["hp"] <= 0 and player["crystals"] > 0:
+        player["crystals"] -= 1
+        events.append({
+            "type": "hp_crystal_lost",
+            "player_id": player["id"],
+            "crystals_left": player["crystals"],
+        })
 
 
 _HANDLERS = {
@@ -169,9 +183,11 @@ def expire_turn(state: dict) -> Result:
     if player.get("afk", False):
         raise IllegalAction("Gracz jest już nieaktywny")
 
+    events = []
+    _apply_zero_hp_penalty(player, events)
     player["afk"] = True
     active = [p for p in state["players"] if not p.get("afk", False)]
-    events = [{"type": "player_afk", "player_id": current}]
+    events.insert(0, {"type": "player_afk", "player_id": current})
 
     if len(active) == 1:
         state["gameOver"] = True

@@ -63,7 +63,10 @@ class StateMessageTests(unittest.TestCase):
         session = make_session(phase="awaiting_quiz")
         session.resume_data = {"quiz": {"questions": ["easy-0"], "answered": 0, "correct": 0, "hidden": []}}
         message = service.state_message(session, [{"type": "roll"}])
-        self.assertEqual(set(message["resume"]["quiz"]), {"question", "number", "total", "hidden"})
+        self.assertEqual(
+            set(message["resume"]["quiz"]),
+            {"question", "number", "total", "hidden", "wisdom_used"},
+        )
         self.assertNotIn("correct", message["resume"]["quiz"]["question"])
         self.assertEqual(message["events"], [{"type": "roll"}])
 

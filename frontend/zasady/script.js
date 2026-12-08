@@ -81,6 +81,34 @@ function goToPage(target) {
 }
 updateBookState();
 
+if (new URLSearchParams(window.location.search).get("first-game") === "1") {
+    document.body.classList.add("first-game-embedded");
+    const backLink = document.querySelector(".going-back");
+    if (backLink) backLink.hidden = true;
+
+    const book = document.querySelector(".book");
+    const controls = document.querySelector(".buttons");
+
+    function fitEmbeddedBook() {
+        const availableHeight = window.innerHeight - controls.offsetHeight - 40;
+        const availableWidth = window.innerWidth - 40;
+        const scale = Math.max(
+            0.25,
+            Math.min(1, availableWidth / 900, availableHeight / 550),
+        );
+        const scaledHeight = 550 * scale;
+        const verticalMargin = (scaledHeight - 550) / 2;
+
+        book.style.transform = `scale(${scale})`;
+        book.style.marginTop = `${verticalMargin}px`;
+        book.style.marginBottom = `${verticalMargin}px`;
+        controls.style.marginTop = "20px";
+    }
+
+    fitEmbeddedBook();
+    window.addEventListener("resize", fitEmbeddedBook);
+}
+
 document.addEventListener("click", function (event) {
     const element = event.target.closest("[data-action]");
     if (!element) return;

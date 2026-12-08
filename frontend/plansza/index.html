@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap&subset=latin-ext" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap&subset=latin,latin-ext" rel="stylesheet">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
@@ -710,6 +711,9 @@
                     <button id="quiz-hint-btn" class="custom-modal-btn hint-btn quiz-hint-btn" data-action="useQuiz1Hint" style="display:block;">
                         💡 Użyj podpowiedzi
                     </button>
+                    <button id="quiz-wisdom-btn" class="custom-modal-btn hint-btn quiz-hint-btn" data-action="useQuizWisdom" style="display:block;">
+                        🧠 Wykorzystaj mądrość
+                    </button>
                 </div>
             </div>
         </div>
@@ -721,6 +725,33 @@
             <div class="dice-card-back"></div>
             <div class="dice-card-front">
                 <div id="dice-card-message"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div
+    id="first-game-rules-overlay"
+    class="first-game-rules-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="first-game-rules-title"
+    hidden
+>
+    <div class="first-game-rules-dialog">
+        <h2 id="first-game-rules-title">Zanim zaczniesz, poznaj zasady gry</h2>
+        <p id="first-game-rules-loading" role="status">Sprawdzam, czy to Twoja pierwsza gra...</p>
+        <div id="first-game-rules-content" hidden>
+            <iframe
+                id="first-game-rules-frame"
+                class="first-game-rules-frame"
+                title="Książka z zasadami gry"
+            ></iframe>
+            <div class="first-game-rules-footer">
+                <p>To Twoja pierwsza rozgrywka. Przejrzyj książkę, a potem rozpocznij grę.</p>
+                <button id="first-game-rules-continue" class="custom-modal-btn" type="button">
+                    Przeczytałem zasady — rozpocznij grę
+                </button>
+                <p id="first-game-rules-status" role="status" aria-live="polite"></p>
             </div>
         </div>
     </div>

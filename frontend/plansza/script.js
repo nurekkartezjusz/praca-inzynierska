@@ -298,6 +298,113 @@ function isTokenExpired(token) {
   }
 }
 
+function initFirstGameRules() {
+  var overlay = document.getElementById("first-game-rules-overlay");
+  var loadingMessage = document.getElementById("first-game-rules-loading");
+  var bookContent = document.getElementById("first-game-rules-content");
+  var bookFrame = document.getElementById("first-game-rules-frame");
+  var continueButton = document.getElementById("first-game-rules-continue");
+  var statusMessage = document.getElementById("first-game-rules-status");
+  if (
+    !overlay ||
+    !loadingMessage ||
+    !bookContent ||
+    !bookFrame ||
+    !continueButton ||
+    !statusMessage
+  )
+    return;
+
+  var token = localStorage.getItem("access_token");
+  var storageKey = "firstGameRulesSeen:guest";
+
+  function showOverlay() {
+    overlay.hidden = false;
+    document.body.classList.add("first-game-rules-open");
+  }
+
+  function hideOverlay() {
+    overlay.hidden = true;
+    document.body.classList.remove("first-game-rules-open");
+  }
+
+  function showBook() {
+    loadingMessage.hidden = true;
+    bookContent.hidden = false;
+    showOverlay();
+    if (!bookFrame.getAttribute("src")) {
+      bookFrame.setAttribute("src", "../zasady/zasady.html?first-game=1");
+    }
+    continueButton.focus();
+  }
+
+  continueButton.addEventListener("click", function () {
+    statusMessage.textContent = "";
+    continueButton.disabled = true;
+
+    if (!token) {
+      try {
+        localStorage.setItem(storageKey, "1");
+      } catch (error) {
+        console.error("Nie udało się zapisać potwierdzenia zasad:", error);
+        window.alert("Nie udało się zapamiętać potwierdzenia na tym urządzeniu.");
+      }
+      hideOverlay();
+      continueButton.disabled = false;
+      return;
+    }
+
+    return fetch(API_URL + "/rules-seen", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error("Nie udało się zapisać potwierdzenia zasad");
+        hideOverlay();
+      })
+      .catch(function (error) {
+        console.error("Nie udało się zapisać potwierdzenia zasad:", error);
+        statusMessage.textContent =
+          "Nie udało się zapisać potwierdzenia. Sprawdź połączenie i spróbuj ponownie.";
+      })
+      .finally(function () {
+        continueButton.disabled = false;
+      });
+  });
+
+  if (!token) {
+    try {
+      if (localStorage.getItem(storageKey) === "1") return;
+    } catch (error) {
+      console.error("Nie udało się odczytać zapisu o zasadach:", error);
+    }
+    showBook();
+    return;
+  }
+
+  showOverlay();
+  fetch(API_URL + "/rules-status", {
+    headers: { Authorization: "Bearer " + token },
+  })
+    .then(function (response) {
+      if (!response.ok) throw new Error("Nie udało się sprawdzić statusu zasad");
+      return response.json();
+    })
+    .then(function (status) {
+      if (typeof status.show_rules !== "boolean") {
+        throw new Error("Odpowiedź statusu zasad jest nieprawidłowa");
+      }
+      if (status.show_rules) showBook();
+      else hideOverlay();
+    })
+    .catch(function (error) {
+      console.error("Nie udało się sprawdzić statusu zasad:", error);
+      showBook();
+    });
+}
+
+document.addEventListener("DOMContentLoaded", initFirstGameRules);
+
 // Podłącza przycisk powrotu do gry po rozłączeniu z powodu bezczynności.
 document.addEventListener("DOMContentLoaded", function () {
   document
@@ -1493,9 +1600,9 @@ var SZANSA_KARTY = [
     p.hp += 1;
     return { msg: p.name + ': "Stypendium naukowe!" → +1 HP', p: p };
   },
-  // Odbiera punkt zdrowia za niezaliczone kolokwium, pozostawiając co najmniej 1 HP.
+  // Odbiera punkt zdrowia za niezaliczone kolokwium.
   function (p) {
-    p.hp = Math.max(1, p.hp - 1);
+    p.hp = Math.max(0, p.hp - 1);
     return { msg: p.name + ': "Oblałeś kolokwium!" → -1 HP', p: p };
   },
   // Przyznaje punkt szczęścia za odwołane zajęcia.
@@ -1621,9 +1728,10 @@ function animatePlayerMovement(player, path, onComplete) {
   var proxy = token.cloneNode(true);
   var shadowProxy = token.cloneNode(true);
   var tokenRect = token.getBoundingClientRect();
+  var shadowOffsetX = 2 * (token.offsetWidth ? tokenRect.width / token.offsetWidth : 1);
+  var shadowOffsetY = 2 * (token.offsetHeight ? tokenRect.height / token.offsetHeight : 1);
   proxy.classList.remove("player-token-current");
   shadowProxy.classList.remove("player-token-current");
-  // Ustawia wspólne położenie i rozmiar ruchomego pionka oraz cienia.
   [shadowProxy, proxy].forEach(function (movingToken) {
     movingToken.style.position = "fixed";
     movingToken.style.right = "auto";
@@ -1633,19 +1741,18 @@ function animatePlayerMovement(player, path, onComplete) {
     movingToken.style.margin = "0";
     movingToken.style.overflow = "visible";
   });
-  shadowProxy.style.left = tokenRect.left + 2 + "px";
-  shadowProxy.style.top = tokenRect.top + 2 + "px";
+  shadowProxy.style.left = tokenRect.left + shadowOffsetX + "px";
+  shadowProxy.style.top = tokenRect.top + shadowOffsetY + "px";
   shadowProxy.style.zIndex = "5999";
   shadowProxy.style.filter = "brightness(0)";
-  shadowProxy.style.opacity = "0.55";
+  shadowProxy.style.opacity = "0.75";
+  proxy.style.filter = "none";
   proxy.style.left = tokenRect.left + "px";
   proxy.style.top = tokenRect.top + "px";
   proxy.style.zIndex = "6000";
-  proxy.style.filter = "none";
-  // Usuwa tymczasowy pionek i jego cień używane podczas ruchu.
   function removeMovingTokens() {
-    proxy.remove();
     shadowProxy.remove();
+    proxy.remove();
   }
   document.body.appendChild(shadowProxy);
   document.body.appendChild(proxy);
@@ -1737,7 +1844,10 @@ function animatePlayerMovement(player, path, onComplete) {
     var targetLeft = targetRect.left + cameraDeltaX;
     var targetTop = targetRect.top + cameraDeltaY;
 
-    if (typeof proxy.animate !== "function") {
+    if (
+      typeof proxy.animate !== "function" ||
+      typeof shadowProxy.animate !== "function"
+    ) {
       removeMovingTokens();
       token.style.visibility = "";
       isPlayerMoving = false;
@@ -1774,8 +1884,8 @@ function animatePlayerMovement(player, path, onComplete) {
           height: shadowProxy.style.height,
         },
         {
-          left: targetLeft + 2 + "px",
-          top: targetTop + 2 + "px",
+          left: targetLeft + shadowOffsetX + "px",
+          top: targetTop + shadowOffsetY + "px",
           width: targetRect.width + "px",
           height: targetRect.height + "px",
         },
@@ -1785,7 +1895,6 @@ function animatePlayerMovement(player, path, onComplete) {
         easing: "ease-in-out",
       },
     );
-
     var animationCompleted = false;
     var animationWatchdog = setTimeout(finishAnimationStep, stepDuration + 500);
 
@@ -1798,8 +1907,8 @@ function animatePlayerMovement(player, path, onComplete) {
       proxy.style.top = targetTop + "px";
       proxy.style.width = targetRect.width + "px";
       proxy.style.height = targetRect.height + "px";
-      shadowProxy.style.left = targetLeft + 2 + "px";
-      shadowProxy.style.top = targetTop + 2 + "px";
+      shadowProxy.style.left = targetLeft + shadowOffsetX + "px";
+      shadowProxy.style.top = targetTop + shadowOffsetY + "px";
       shadowProxy.style.width = targetRect.width + "px";
       shadowProxy.style.height = targetRect.height + "px";
       animation.cancel();
@@ -2066,21 +2175,6 @@ function executeChanceCard(cardIndex) {
 
   updateGamePanel();
 
-  if (player.hp <= 0) {
-    var winner =
-      gameState.players[(gameState.turn + 1) % gameState.players.length];
-    showMsg(
-      "💀 " +
-        player.name +
-        " stracił wszystkie HP! Wygrywa " +
-        winner.name +
-        "!",
-    );
-    gameState.gameOver = true;
-    document.getElementById("dice-btn").disabled = true;
-    return;
-  }
-
   scheduleNextTurn(2000);
 }
 
@@ -2223,8 +2317,9 @@ function triggerFieldArrival(player) {
     updateGamePanel();
     scheduleNextTurn(1500);
   } else if (type === "piwnica") {
+    player.hp = Math.max(0, player.hp - 1);
     player.skipTurnsLeft = 1;
-    showMsg("🚬 " + player.name + " Na dworze: Tracisz 1 kolejkę!");
+    showMsg("🚬 " + player.name + " na podwórku traci 1 HP i 1 kolejkę!");
     updateGamePanel();
     scheduleNextTurn(1500);
   } else if (type === "automaty") {
@@ -2320,7 +2415,7 @@ function triggerQuizAnimated(player, quizType) {
 }
 
 // Wyświetla pytanie, odpowiedzi i dostępne podpowiedzi oraz obsługuje wybór odpowiedzi.
-function renderQuizModal(q, number, total, hiddenAnswers, player, onAnswer) {
+function renderQuizModal(q, number, total, hiddenAnswers, wisdomUsed, player, onAnswer) {
   document.getElementById("quiz-card-question-text").innerHTML =
     `<strong>Pytanie ${number} z ${total}:</strong><br><br>${q.q}`;
   var answersContainer = document.getElementById("quiz-card-answers-container");
@@ -2392,12 +2487,25 @@ function renderQuizModal(q, number, total, hiddenAnswers, player, onAnswer) {
       hiddenButton.style.pointerEvents = "none";
     }
   });
+  updateQuizActionButtons(q, hiddenAnswers || [], wisdomUsed, player);
+  document.getElementById("quiz-modal").style.display = "none";
+  document.getElementById("question-card-test").style.display = "none";
+  quizCardVisible = false;
+  var questionCard = document.getElementById("question-card-test");
+  questionCard.style.display = "block";
+  if (!quizCardVisible) {
+    quizCardVisible = true;
+    animateQuizCard();
+  }
+}
+
+function updateQuizActionButtons(q, hiddenAnswers, wisdomUsed, player) {
   var hintBtn = document.getElementById("quiz-hint-btn");
   if (hintBtn) {
     hintBtn.style.display = "block";
-    if (hiddenAnswers && hiddenAnswers.length > 0) {
+    if (hiddenAnswers.length > 0) {
       hintBtn.disabled = true;
-      hintBtn.innerHTML = "💡 Podpowiedź została już użyta";
+      hintBtn.innerHTML = "💡 Usunięto już odpowiedź w tym pytaniu";
     } else if (player.hints > 0) {
       hintBtn.disabled = false;
       hintBtn.innerHTML = `💡 Użyj darmowej podpowiedzi (Dostępne: ${player.hints})`;
@@ -2409,14 +2517,22 @@ function renderQuizModal(q, number, total, hiddenAnswers, player, onAnswer) {
       hintBtn.innerHTML = "💡 Podpowiedź 50/50 – brak dostępnych zasobów";
     }
   }
-  document.getElementById("quiz-modal").style.display = "none";
-  document.getElementById("question-card-test").style.display = "none";
-  quizCardVisible = false;
-  var questionCard = document.getElementById("question-card-test");
-  questionCard.style.display = "block";
-  if (!quizCardVisible) {
-    quizCardVisible = true;
-    animateQuizCard();
+
+  var wisdomBtn = document.getElementById("quiz-wisdom-btn");
+  if (!wisdomBtn) return;
+  wisdomBtn.style.display = "block";
+  if (wisdomUsed) {
+    wisdomBtn.disabled = true;
+    wisdomBtn.innerHTML = "🧠 Mądrość została już użyta w tym quizie";
+  } else if (hiddenAnswers.length > 0) {
+    wisdomBtn.disabled = true;
+    wisdomBtn.innerHTML = "🧠 W tym pytaniu użyto już podpowiedzi";
+  } else if (player.wisdom > 0) {
+    wisdomBtn.disabled = false;
+    wisdomBtn.innerHTML = `🧠 Usuń błędną odpowiedź (koszt: 1 mądrości, masz: ${player.wisdom})`;
+  } else {
+    wisdomBtn.disabled = true;
+    wisdomBtn.innerHTML = "🧠 Brak punktów mądrości";
   }
 }
 
@@ -2485,6 +2601,7 @@ function useQuiz1Hint() {
     mpSend({ type: "use_hint" });
     return;
   }
+  if (!quizContext || (quizContext.hiddenAnswers || []).length > 0) return;
   var player = quizContext.player;
   if (player.hints > 0) {
     player.hints--;
@@ -2516,8 +2633,38 @@ function useQuiz1Hint() {
       buttons[i].style.pointerEvents = "none";
     }
   }
-  document.getElementById("quiz-hint-btn").style.display = "none";
+  updateQuizActionButtons(q, toHide, quizContext.wisdomUsed, player);
   showMsg("💡 Użyto podpowiedzi! Ukryto 2 błędne odpowiedzi.");
+}
+
+function useQuizWisdom() {
+  if (isBotGame || isMultiplayer) {
+    mpSend({ type: "use_wisdom" });
+    return;
+  }
+
+  if (!quizContext || !quizContext.player || quizContext.wisdomUsed) return;
+  var player = quizContext.player;
+  if (player.wisdom < 1 || (quizContext.hiddenAnswers || []).length > 0) return;
+
+  var q = quizContext.questions[quizContext.answered];
+  var wrongIndices = [];
+  q.a.forEach(function (_, index) {
+    if (index !== q.c) wrongIndices.push(index);
+  });
+  if (wrongIndices.length === 0) return;
+
+  var selected = wrongIndices[Math.floor(Math.random() * wrongIndices.length)];
+  player.wisdom--;
+  quizContext.hiddenAnswers = [selected];
+  quizContext.wisdomUsed = true;
+
+  var buttons = document.getElementById("quiz-card-answers-container").children;
+  buttons[selected].style.opacity = "0.3";
+  buttons[selected].style.pointerEvents = "none";
+  updateQuizActionButtons(q, quizContext.hiddenAnswers, true, player);
+  updateGamePanel();
+  showMsg("🧠 Użyto 1 punktu mądrości! Usunięto jedną błędną odpowiedź.");
 }
 
 var diceCardCanClose = false;
@@ -2764,19 +2911,25 @@ function nextTurn(expectedTurnNumber) {
     expectedTurnNumber !== currentTurnNumber
   )
     return;
+  var endedPlayer = gameState.players[gameState.turn];
+  var hpCrystalLost = endedPlayer.hp <= 0 && endedPlayer.crystals > 0;
+  if (hpCrystalLost) endedPlayer.crystals--;
   gameState.turn = (gameState.turn + 1) % gameState.players.length;
   gameState.turnNumber = currentTurnNumber + 1;
   gameState.rolled = false;
   gamePhase = "awaiting_roll";
   updateGamePanel();
   var current = gameState.players[gameState.turn];
+  var penaltyMessage = hpCrystalLost
+    ? endedPlayer.name + " ma 0 HP i traci 1 kryształek. "
+    : "";
 
   if (current.id === 1) {
-    showMsg("Tura " + current.name + "...");
+    showMsg(penaltyMessage + "Tura " + current.name + "...");
     setTimeout(rollDice, 1200);
   } else {
     document.getElementById("dice-btn").disabled = false;
-    showMsg("Twoja tura – rzuć kostką!");
+    showMsg(penaltyMessage + "Twoja tura – rzuć kostką!");
   }
 }
 

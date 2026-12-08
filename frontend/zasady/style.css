@@ -17,6 +17,9 @@ body{
     perspective: 2000px;
     overflow: hidden;
 }
+body.first-game-embedded{
+    overflow: hidden;
+}
 .book{
     position: relative;
     width: 900px;

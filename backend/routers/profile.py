@@ -25,6 +25,29 @@ def get_stats(db: Session = Depends(get_db), current_user: User = Depends(get_cu
     return game_service.get_user_stats(db, current_user.id)
 
 
+@router.get("/rules-status")
+def get_rules_status(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if current_user.rules_acknowledged:
+        return {"show_rules": False}
+
+    stats = game_service.get_user_stats(db, current_user.id)
+    return {"show_rules": stats["games_played"] == 0}
+
+
+@router.post("/rules-seen")
+def mark_rules_seen(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if not current_user.rules_acknowledged:
+        current_user.rules_acknowledged = True
+        db.commit()
+    return {"message": "Zasady oznaczono jako przeczytane"}
+
+
 @router.post("/avatar")
 def update_avatar(
     avatar_data: AvatarUpdate,

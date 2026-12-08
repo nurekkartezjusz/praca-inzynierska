@@ -22,6 +22,17 @@ class CardRng(random.Random):
         return self.card
 
 
+class RepeatRng(random.Random):
+    def __init__(self):
+        super().__init__(0)
+
+    def random(self):
+        return 0
+
+    def choice(self, sequence):
+        return sequence[0]
+
+
 def player_at(pos, **updates):
     game = engine.new_game([
         {"user_id": 1, "name": "a", "klass": "madrala"},
@@ -66,7 +77,8 @@ class SimpleFieldTests(unittest.TestCase):
 
     def test_strefa_relaksu_and_piwnica(self):
         self.assertEqual(stats(resolve(player_at(19)), "luck"), (3,))
-        self.assertEqual(stats(resolve(player_at(94)), "skipTurnsLeft"), (1,))
+        self.assertEqual(stats(resolve(player_at(94)), "hp", "skipTurnsLeft"), (2, 1))
+        self.assertEqual(stats(resolve(player_at(94, hp=0)), "hp"), (0,))
 
     def test_stolowka_closed_on_ground_floor(self):
         self.assertEqual(stats(resolve(player_at(89)), "hp"), (4,))
@@ -91,9 +103,9 @@ class SimpleFieldTests(unittest.TestCase):
                 self.assertIn("a:", result.events[-1]["message"])
                 self.assertEqual(result.phase, TURN_RESOLUTION)
 
-    def test_chance_card_losses_are_floored(self):
+    def test_chance_card_losses_are_floored_and_hp_can_reach_zero(self):
         low = resolve(player_at(90, hp=1, wisdom=1, coins=1), CardRng(1))
-        self.assertEqual(stats(low, "hp"), (1,))
+        self.assertEqual(stats(low, "hp"), (0,))
         low = resolve(player_at(90, wisdom=1), CardRng(3))
         self.assertEqual(stats(low, "wisdom"), (0,))
         low = resolve(player_at(90, coins=1), CardRng(6))
@@ -137,8 +149,22 @@ class QuizTests(unittest.TestCase):
     def test_public_resume_hides_correct_answer(self):
         result = self.start(85)
         public = fields.public_resume(result.phase, result.resume)
-        self.assertEqual(set(public["quiz"]), {"question", "number", "total", "hidden"})
+        self.assertEqual(set(public["quiz"]), {"question", "number", "total", "hidden", "wisdom_used"})
         self.assertEqual(set(public["quiz"]["question"]), {"q", "a"})
+
+    def test_luck_reuses_seen_questions_without_duplicates_in_a_quiz(self):
+        first = self.start(85, luck=5)
+        previous_questions = first.resume["quiz"]["questions"]
+        self.assertEqual(first.state["players"][0]["seenQuestions"], previous_questions)
+
+        first.state["players"][0]["pos"] = 87
+        next_quiz = resolve(first.state, RepeatRng())
+        selected_questions = next_quiz.resume["quiz"]["questions"]
+        self.assertTrue(set(previous_questions) & set(selected_questions))
+        self.assertEqual(len(selected_questions), len(set(selected_questions)))
+        self.assertTrue(set(selected_questions).issubset(
+            next_quiz.state["players"][0]["seenQuestions"]
+        ))
 
     def test_single_question_rewards(self):
         won = self.answer(self.start(85), True)
@@ -185,6 +211,40 @@ class QuizTests(unittest.TestCase):
         result = self.start(85, hints=0, coins=0)
         with self.assertRaises(IllegalAction):
             engine.apply(result.state, result.phase, {"type": "use_hint"}, 0, resume=result.resume)
+
+    def test_wisdom_removes_one_wrong_answer_and_is_spent_once_per_quiz(self):
+        result = self.start(87, wisdom=2)
+        used = engine.apply(
+            result.state, result.phase, {"type": "use_wisdom"}, 0, random.Random(1), result.resume
+        )
+        self.assertEqual(stats(used, "wisdom"), (1,))
+        self.assertEqual(len(used.resume["quiz"]["hidden"]), 1)
+        self.assertTrue(used.resume["quiz"]["wisdom_used"])
+        question = questions.get_question(used.resume["quiz"]["questions"][0])
+        self.assertNotIn(question.correct, used.resume["quiz"]["hidden"])
+
+        with self.assertRaises(IllegalAction):
+            engine.apply(used.state, used.phase, {"type": "use_hint"}, 0, resume=used.resume)
+
+        next_question = self.answer(used, True)
+        self.assertEqual(next_question.phase, AWAITING_QUIZ)
+        self.assertEqual(next_question.resume["quiz"]["hidden"], [])
+        self.assertTrue(next_question.resume["quiz"]["wisdom_used"])
+        with self.assertRaises(IllegalAction):
+            engine.apply(
+                next_question.state,
+                next_question.phase,
+                {"type": "use_wisdom"},
+                0,
+                resume=next_question.resume,
+            )
+
+    def test_wisdom_requires_a_point(self):
+        result = self.start(85, wisdom=0)
+        with self.assertRaises(IllegalAction):
+            engine.apply(
+                result.state, result.phase, {"type": "use_wisdom"}, 0, resume=result.resume
+            )
 
     def test_hidden_answers_reset_for_next_question(self):
         result = self.start(87, hints=1)

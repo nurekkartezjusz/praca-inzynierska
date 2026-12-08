@@ -8,27 +8,37 @@ const boardDir = path.join(__dirname, '..');
 const script = fs.readFileSync(path.join(boardDir, 'script.js'), 'utf8');
 const multiplayer = fs.readFileSync(path.join(boardDir, 'multiplayer.js'), 'utf8');
 
-function createGame(lottie) {
+function createGame(lottie, tokenScale) {
+    tokenScale = tokenScale || 1;
     const animations = [];
     const containers = [];
     const errors = [];
-    const rect = { left: 10, top: 20, width: 30, height: 30 };
+    const movingTokens = [];
+    const rect = { left: 10, top: 20, width: 30 * tokenScale, height: 30 * tokenScale };
 
     function movingToken() {
-        return {
+        const clone = {
+            classes: [],
             style: {},
-            classList: { remove() {} },
+            classList: {
+                remove() {},
+                add(name) { clone.classes.push(name); },
+            },
             remove() {},
-            animate() {
-                const animation = { cancel() {} };
+            animate(keyframes, options) {
+                const animation = { keyframes, options, cancel() {} };
                 animations.push(animation);
                 return animation;
             },
         };
+        movingTokens.push(clone);
+        return clone;
     }
 
     const token = {
         style: {},
+        offsetWidth: 30,
+        offsetHeight: 30,
         closest() { return null; },
         getBoundingClientRect() { return rect; },
         cloneNode: movingToken,
@@ -82,7 +92,7 @@ function createGame(lottie) {
         animations[2].onfinish();
     }
 
-    return { context, containers, errors, playMove };
+    return { context, containers, errors, movingTokens, animations, playMove };
 }
 
 test('board loads the local Lottie library before the game script', () => {
@@ -92,7 +102,7 @@ test('board loads the local Lottie library before the game script', () => {
     assert.ok(lottieIndex !== -1 && gameIndex > lottieIndex);
 });
 
-test('floor change shows fireworks without blocking the multiplayer queue', () => {
+test('floor change animates the black token shadow and shows fireworks', () => {
     let options;
     const listeners = {};
     let destroyed = false;
@@ -106,6 +116,13 @@ test('floor change shows fireworks without blocking the multiplayer queue', () =
         },
     });
     page.playMove();
+    assert.equal(page.movingTokens[1].style.filter, 'brightness(0)');
+    assert.equal(page.movingTokens[1].style.opacity, '0.75');
+    assert.equal(page.movingTokens[1].style.zIndex, '5999');
+    assert.equal(page.movingTokens[0].style.filter, 'none');
+    assert.equal(page.animations[1].keyframes[1].left, '12px');
+    assert.equal(page.animations[1].keyframes[1].top, '22px');
+    assert.equal(page.animations[1].options.duration, page.animations[0].options.duration);
     assert.equal(options.path, '/plansza/fireworks.json');
     assert.equal(page.context.appliedVersion, 2);
     assert.equal(page.context.mpProcessing, false);
@@ -113,6 +130,15 @@ test('floor change shows fireworks without blocking the multiplayer queue', () =
     listeners.complete();
     assert.equal(destroyed, true);
     assert.equal(page.containers[0].removed, true);
+});
+
+test('shadow offset scales with the board zoom', () => {
+    const page = createGame(undefined, 3);
+    page.playMove();
+    assert.equal(page.movingTokens[1].style.left, '16px');
+    assert.equal(page.movingTokens[1].style.top, '26px');
+    assert.equal(page.animations[1].keyframes[1].left, '16px');
+    assert.equal(page.animations[1].keyframes[1].top, '26px');
 });
 
 test('failed animation data is reported and removed without interrupting play', () => {

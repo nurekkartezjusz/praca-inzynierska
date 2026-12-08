@@ -56,6 +56,17 @@ class MovementTests(unittest.TestCase):
 
 
 class QuestionTests(unittest.TestCase):
+    class RepeatChanceRng(random.Random):
+        def __init__(self, value):
+            super().__init__(0)
+            self.value = value
+
+        def random(self):
+            return self.value
+
+        def choice(self, sequence):
+            return sequence[0]
+
     def test_question_bank_is_editable_json_and_no_answer_key_is_in_client(self):
         data = json.loads((ROOT / "game" / "questions.json").read_text(encoding="utf-8"))
         minimum_pool_size = max(fields.QUIZ_QUESTIONS_PER_CELL.values())
@@ -80,6 +91,29 @@ class QuestionTests(unittest.TestCase):
     def test_questions_are_distinct(self):
         picked = questions.pick_questions("madrala", 3, 2, random.Random(2))
         self.assertEqual(len(set(picked)), 2)
+
+    def test_luck_increases_repeat_chance_up_to_fifty_percent(self):
+        pool = questions.EASY_QUESTIONS
+        seen = [pool[-1].id]
+        selected = questions.pick_questions(
+            "madrala", 3, 1, self.RepeatChanceRng(0), seen, luck=0
+        )
+        self.assertNotEqual(selected[0].id, pool[-1].id)
+
+        selected = questions.pick_questions(
+            "madrala", 3, 1, self.RepeatChanceRng(0.49), seen, luck=5
+        )
+        self.assertEqual(selected[0].id, pool[-1].id)
+
+        selected = questions.pick_questions(
+            "madrala", 3, 1, self.RepeatChanceRng(0.5), seen, luck=5
+        )
+        self.assertNotEqual(selected[0].id, pool[-1].id)
+
+        selected = questions.pick_questions(
+            "madrala", 3, 1, self.RepeatChanceRng(0.75), seen, luck=10
+        )
+        self.assertNotEqual(selected[0].id, pool[-1].id)
 
 
 if __name__ == "__main__":

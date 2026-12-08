@@ -35,8 +35,14 @@ app = FastAPI(
 @app.middleware("http")
 async def add_security_headers(request, call_next):
     response = await call_next(request)
+    is_embedded_rules = (
+        request.url.path == "/zasady/zasady.html"
+        and request.query_params.get("first-game") == "1"
+    )
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Frame-Options"] = (
+        "SAMEORIGIN" if is_embedded_rules else "DENY"
+    )
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = (
         "camera=(), microphone=(), geolocation=()"
@@ -53,16 +59,17 @@ async def add_security_headers(request, call_next):
     is_board = request.url.path in ("/plansza/", "/plansza/index.html")
     script_sources = "'self' https://www.youtube.com" if is_board else "'self'"
     frame_sources = "'self' https://www.youtube.com" if is_board else "'self'"
+    frame_ancestors = "'self'" if is_embedded_rules else "'none'"
     response.headers["Content-Security-Policy"] = (
-    "default-src 'self'; "
-    f"script-src {script_sources}; "
-    f"frame-src {frame_sources}; "
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-    "font-src 'self' https://fonts.gstatic.com; "
-    "object-src 'none'; "
-    "base-uri 'self'; "
-    "form-action 'self'; "
-    "frame-ancestors 'none'"
+        "default-src 'self'; "
+        f"script-src {script_sources}; "
+        f"frame-src {frame_sources}; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'; "
+        f"frame-ancestors {frame_ancestors}"
     )
     return response
 
