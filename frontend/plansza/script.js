@@ -257,6 +257,8 @@ var pendingInvitationId = null;
 var outgoingPollTimer = null;
 var incomingPollTimer = null;
 var pendingIncomingId = null;
+var incomingRequestInFlight = false;
+var incomingPollVersion = 0;
 var opponentName = "Bot";
 
 // Zmienne i połączenia dla trybu multiplayer
@@ -279,6 +281,7 @@ var roomPlayers = [];
 var playerClasses = {};
 var isRoomHost = false;
 var lobbyPollTimer = null;
+var invitationsBeingCancelled = new Set();
 var myUsername = localStorage.getItem("user_username") || null;
 var myClass = null;
 var opponentClass = null;
@@ -732,7 +735,26 @@ function renderLobby(pendingPlayers) {
   // Dodaje do listy osoby oczekujące na przyjęcie zaproszenia.
   pendingPlayers.forEach(function (player) {
     var item = document.createElement("li");
-    item.textContent = player.username + " - oczekuje";
+    var name = document.createElement("span");
+    name.textContent = player.username + " - oczekuje";
+    item.appendChild(name);
+    if (isRoomHost) {
+      var cancelButton = document.createElement("button");
+      cancelButton.type = "button";
+      cancelButton.className = "lobby-cancel-btn";
+      cancelButton.textContent = "Anuluj";
+      cancelButton.setAttribute("aria-label", "Anuluj zaproszenie dla " + player.username);
+      cancelButton.disabled = invitationsBeingCancelled.has(player.id);
+      // Anuluje zaproszenie wybranej osoby, nie zamykając lobby.
+      cancelButton.addEventListener("click", function () {
+        cancelButton.disabled = true;
+        var cancellation = cancelInvitation(player.id);
+        if (cancellation) cancellation.finally(function () {
+          cancelButton.disabled = false;
+        });
+      });
+      item.appendChild(cancelButton);
+    }
     roster.appendChild(item);
   });
   var allClassesChosen =
@@ -964,15 +986,27 @@ document.addEventListener("DOMContentLoaded", function () {
   if (incAccept) {
     // Akceptuje otrzymane zaproszenie i łączy użytkownika z pokojem.
     incAccept.addEventListener("click", function () {
-      if (!pendingIncomingId) return;
+      if (!pendingIncomingId || incomingRequestInFlight) return;
+      var invitationId = pendingIncomingId;
+      incomingRequestInFlight = true;
+      incomingPollVersion++;
       var token = localStorage.getItem("access_token");
-      fetch(API_URL + "/game-invitations/accept/" + pendingIncomingId, {
+      fetch(API_URL + "/game-invitations/accept/" + invitationId, {
         method: "POST",
         headers: { Authorization: "Bearer " + token },
       })
         // Odczytuje odpowiedź na akceptację zaproszenia.
         .then(function (r) {
-          return r.json();
+          return r.json().then(function (data) {
+            if (!r.ok) {
+              if (r.status === 400 || r.status === 404) {
+                document.getElementById("inc-modal").classList.remove("show");
+                pendingIncomingId = null;
+              }
+              throw new Error(data.detail || "Nie udało się przyjąć zaproszenia");
+            }
+            return data;
+          });
         })
         // Ukrywa zaproszenie i przygotowuje połączenie z pokojem.
         .then(function (data) {
@@ -980,14 +1014,17 @@ document.addEventListener("DOMContentLoaded", function () {
           clearInterval(incomingPollTimer);
           opponentName = data.inviter || "Znajomy";
           awaitingSavedSessionCheck = true;
-          connectWebSocket(data.room_id || pendingIncomingId);
-          keepGameRoomInUrl(data.room_id || pendingIncomingId);
+          connectWebSocket(data.room_id || invitationId);
+          keepGameRoomInUrl(data.room_id || invitationId);
           pendingIncomingId = null;
           incomingPollTimer = setInterval(checkIncoming, 5000); // ← WZNÓW POLLING
         })
         // Pokazuje błąd akceptacji zaproszenia.
         .catch(function (e) {
           alert("Błąd: " + e.message);
+        })
+        .finally(function () {
+          incomingRequestInFlight = false;
         });
     });
   }
@@ -995,18 +1032,26 @@ document.addEventListener("DOMContentLoaded", function () {
   if (incDecline) {
     // Odrzuca otrzymane zaproszenie.
     incDecline.addEventListener("click", function () {
-      if (!pendingIncomingId) return;
+      if (!pendingIncomingId || incomingRequestInFlight) return;
+      incomingRequestInFlight = true;
+      incomingPollVersion++;
       var token = localStorage.getItem("access_token");
       fetch(API_URL + "/game-invitations/decline/" + pendingIncomingId, {
         method: "POST",
         headers: { Authorization: "Bearer " + token },
-      // Po zakończeniu żądania ukrywa okno i wznawia sprawdzanie zaproszeń.
-      }).finally(function () {
-        document.getElementById("inc-modal").classList.remove("show");
-        pendingIncomingId = null;
-        clearInterval(incomingPollTimer);
-        incomingPollTimer = setInterval(checkIncoming, 5000); // ← WZNÓW POLLING
-      });
+      })
+        .then(function (response) {
+          if (!response.ok && response.status !== 400 && response.status !== 404)
+            throw new Error("Nie udało się odrzucić zaproszenia");
+          document.getElementById("inc-modal").classList.remove("show");
+          pendingIncomingId = null;
+        })
+        .catch(function (error) {
+          alert("Błąd: " + error.message);
+        })
+        .finally(function () {
+          incomingRequestInFlight = false;
+        });
     });
   }
 
@@ -1167,8 +1212,9 @@ function recoverPendingInvitation(preferredUsername) {
 // Sprawdza, czy wysłane zaproszenie zostało przyjęte lub odrzucone.
 function pollOutgoing() {
   if (!pendingInvitationId) return;
+  var invitationId = pendingInvitationId;
   var token = localStorage.getItem("access_token");
-  fetch(API_URL + "/game-invitations/status/" + pendingInvitationId, {
+  fetch(API_URL + "/game-invitations/status/" + invitationId, {
     headers: { Authorization: "Bearer " + token },
   })
     // Odczytuje aktualny status wysłanego zaproszenia.
@@ -1177,6 +1223,7 @@ function pollOutgoing() {
     })
     // Reaguje na przyjęcie, odrzucenie lub wygaśnięcie zaproszenia.
     .then(function (data) {
+      if (pendingInvitationId !== invitationId) return;
       if (data.status === "accepted") {
         clearInterval(outgoingPollTimer);
         outgoingPollTimer = null;
@@ -1205,26 +1252,37 @@ function pollOutgoing() {
 }
 
 // Anuluje oczekujące zaproszenie i aktualizuje interfejs.
-function cancelInvitation() {
-  clearInterval(outgoingPollTimer);
-  outgoingPollTimer = null;
-  document.getElementById("wait-modal").classList.remove("show");
-  resetFriendBtn();
-  if (!pendingInvitationId) return;
-  var id = pendingInvitationId;
-  pendingInvitationId = null;
+function cancelInvitation(invitationId) {
+  var id = invitationId || pendingInvitationId;
+  if (!id || invitationsBeingCancelled.has(id)) return;
+  invitationsBeingCancelled.add(id);
   var token = localStorage.getItem("access_token");
-  fetch(API_URL + "/game-invitations/cancel/" + id, {
+  return fetch(API_URL + "/game-invitations/cancel/" + encodeURIComponent(id), {
     method: "POST",
     headers: { Authorization: "Bearer " + token },
   })
-    // Pokazuje komunikat po zakończeniu żądania anulowania.
+    // Aktualizuje interfejs dopiero po potwierdzeniu anulowania przez serwer.
+    .then(function (response) {
+      return response.json().then(function (data) {
+        if (!response.ok) throw new Error(data.detail || "Nie udało się anulować zaproszenia");
+      });
+    })
     .then(function () {
+      if (pendingInvitationId === id) {
+        clearInterval(outgoingPollTimer);
+        outgoingPollTimer = null;
+        pendingInvitationId = null;
+        document.getElementById("wait-modal").classList.remove("show");
+        resetFriendBtn();
+      }
       showCancelToast("Zaproszenie anulowane.");
     })
-    // Pokazuje komunikat również po błędzie żądania anulowania.
-    .catch(function () {
-      showCancelToast("Zaproszenie anulowane.");
+    .catch(function (error) {
+      alert("Błąd: " + error.message);
+    })
+    .finally(function () {
+      invitationsBeingCancelled.delete(id);
+      if (isRoomHost && multiplayerInvitationId) refreshLobby();
     });
 }
 
@@ -1326,18 +1384,28 @@ function checkPendingOutgoing() {
 // Sprawdza otrzymane zaproszenia i pokazuje nowe zaproszenie.
 function checkIncoming() {
   var token = localStorage.getItem("access_token");
-  if (!token) return;
-  if (document.getElementById("inc-modal").classList.contains("show")) return;
-
+  if (!token || incomingRequestInFlight) return;
+  var pollVersion = ++incomingPollVersion;
   fetch(API_URL + "/game-invitations/received", {
     headers: { Authorization: "Bearer " + token },
   })
     // Odczytuje otrzymane zaproszenia.
     .then(function (r) {
+      if (!r.ok) throw new Error("Nie udało się sprawdzić zaproszeń");
       return r.json();
     })
     // Pokazuje zaproszenie, jeśli nie jest już obsługiwane inne.
     .then(function (invs) {
+      if (incomingRequestInFlight || pollVersion !== incomingPollVersion) return;
+      if (pendingIncomingId) {
+        var stillPending = invs.some(function (invitation) {
+          return invitation.id === pendingIncomingId;
+        });
+        if (stillPending) return;
+        document.getElementById("inc-modal").classList.remove("show");
+        pendingIncomingId = null;
+        showCancelToast("Zaproszenie nie jest już aktywne.");
+      }
       // Wyszukuje zaproszenie do tej gry.
       var inv = invs.find(function (i) {
         return i.game_type === "wielka-studencka-batalla";
@@ -1349,8 +1417,10 @@ function checkIncoming() {
         document.getElementById("inc-modal").classList.add("show");
       }
     })
-    // Pozostawia obsługę kolejnej próbie sprawdzenia zaproszeń.
-    .catch(function () {});
+    // Zapisuje błąd i ponawia sprawdzenie przy następnym odświeżeniu.
+    .catch(function (error) {
+      console.warn(error.message);
+    });
 }
 
 // Zamienia znaki specjalne na encje HTML przed wstawieniem tekstu.

@@ -1632,6 +1632,9 @@ span.s-coi{
 .lobby-content p { margin: 0 0 14px; }
 #lobby-roster { margin: 0 0 18px; padding: 0; list-style: none; }
 #lobby-roster li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #d7dce7; }
+#lobby-roster .lobby-cancel-btn { padding: 4px 10px; border: 2px solid #1e2940; background: #fff; color: #1e2940; font: inherit; cursor: pointer; }
+#lobby-roster .lobby-cancel-btn:disabled { opacity: .48; cursor: not-allowed; }
+.chance-animation { position: fixed; width: 200px; height: 200px; transform: translate(-50%, -50%); pointer-events: none; z-index: 2137123456; }
 .lobby-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .lobby-actions button { min-height: 40px; padding: 8px 12px; border: 2px solid #1e2940; background: #fff; color: #1e2940; font: inherit; cursor: pointer; }
 .lobby-actions button:disabled { opacity: .48; cursor: not-allowed; }

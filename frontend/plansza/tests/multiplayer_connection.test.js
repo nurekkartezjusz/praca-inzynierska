@@ -83,7 +83,7 @@ function createPage(search = '') {
     context.showMsg = () => {};
     const botGames = [];
     context.startBotGame = klass => botGames.push(klass);
-    const setupAfkReturn = callbacks.find(callback => callback.toString().includes("'afk-return-btn'"));
+    const setupAfkReturn = callbacks.find(callback => callback.toString().includes('afk-return-btn'));
     assert.ok(setupAfkReturn);
     setupAfkReturn();
     const setup = callbacks.find(callback => callback.toString().includes('var inviteAcceptedId'));
@@ -123,7 +123,7 @@ test('accepting an incoming invitation switches from bot mode to the invited roo
     const page = createPage();
     page.context.isBotGame = true;
     page.context.pendingIncomingId = 42;
-    page.context.fetch = async () => ({ json: async () => ({ room_id: 77, inviter: 'Host' }) });
+    page.context.fetch = async () => ({ ok: true, json: async () => ({ room_id: 77, inviter: 'Host' }) });
 
     page.element('inc-accept').handlers.click();
     await new Promise(resolve => setImmediate(resolve));

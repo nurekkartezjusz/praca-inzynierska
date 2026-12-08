@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import or_
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session, aliased
 
 from database import get_db
@@ -42,10 +42,12 @@ def get_resumable_game(
         .filter(
             or_(
                 GameInvitation.inviter_id == current_user.id,
-                GameInvitation.invitee_id == current_user.id,
+                and_(
+                    GameInvitation.invitee_id == current_user.id,
+                    GameInvitation.status == GameInvitationStatus.ACCEPTED,
+                ),
                 room_membership,
             ),
-            GameInvitation.status == GameInvitationStatus.ACCEPTED,
             GameSession.status == "active",
         )
         .order_by(GameSession.updated_at.desc())
@@ -219,14 +221,19 @@ def accept_game_invitation(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="To nie Twoje zaproszenie",
         )
-    if invitation.status != GameInvitationStatus.PENDING:
+    updated = db.query(GameInvitation).filter(
+        GameInvitation.id == invitation_id,
+        GameInvitation.status == GameInvitationStatus.PENDING,
+    ).update(
+        {"status": GameInvitationStatus.ACCEPTED, "updated_at": datetime.now(timezone.utc)},
+        synchronize_session=False,
+    )
+    if not updated:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Zaproszenie nie jest już aktywne",
         )
 
-    invitation.status = GameInvitationStatus.ACCEPTED
-    invitation.updated_at = datetime.now(timezone.utc)
     db.commit()
 
     inviter = db.query(User).filter(User.id == invitation.inviter_id).first()
@@ -261,8 +268,15 @@ def decline_game_invitation(
             detail="To nie Twoje zaproszenie",
         )
 
-    invitation.status = GameInvitationStatus.DECLINED
-    invitation.updated_at = datetime.now(timezone.utc)
+    updated = db.query(GameInvitation).filter(
+        GameInvitation.id == invitation_id,
+        GameInvitation.status == GameInvitationStatus.PENDING,
+    ).update(
+        {"status": GameInvitationStatus.DECLINED, "updated_at": datetime.now(timezone.utc)},
+        synchronize_session=False,
+    )
+    if not updated:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Zaproszenie nie jest już aktywne")
     db.commit()
     logger.info("Zaproszenie odrzucone przez: %s", current_user.username)
     return {"message": "Zaproszenie odrzucone"}
@@ -305,11 +319,16 @@ def cancel_game_invitation(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Zaproszenie nie znalezione")
     if invitation.inviter_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Możesz anulować tylko własne zaproszenia")
-    if invitation.status != GameInvitationStatus.PENDING:
+    updated = db.query(GameInvitation).filter(
+        GameInvitation.id == invitation_id,
+        GameInvitation.status == GameInvitationStatus.PENDING,
+    ).update(
+        {"status": GameInvitationStatus.EXPIRED, "updated_at": datetime.now(timezone.utc)},
+        synchronize_session=False,
+    )
+    if not updated:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Zaproszenie nie jest już aktywne")
 
-    invitation.status = GameInvitationStatus.EXPIRED
-    invitation.updated_at = datetime.now(timezone.utc)
     db.commit()
     logger.info("Zaproszenie anulowane przez: %s", current_user.username)
     return {"message": "Zaproszenie anulowane"}
@@ -381,7 +400,7 @@ def get_game_room(
             })
 
     pending = [
-        {"user_id": user.id, "username": user.username, "status": "pending"}
+        {"id": invitation_row.id, "user_id": user.id, "username": user.username, "status": "pending"}
         for invitation_row, user in invitations
         if invitation_row.status == GameInvitationStatus.PENDING
     ]

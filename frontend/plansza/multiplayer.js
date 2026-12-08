@@ -114,6 +114,64 @@ function mpPlayEvents(events, msg, done) {
     next();
 }
 
+// Odtwarza animację Szansy nad polem gracza, a następnie kontynuuje grę.
+function mpPlayChanceAnimation(position, done) {
+    var cell = typeof position === 'number' && Number.isInteger(position)
+        ? document.querySelector('.c' + position)
+        : null;
+    if (!cell) {
+        console.error('Nie znaleziono pola dla animacji Szansy:', position);
+        done();
+        return;
+    }
+    var rect = cell.getBoundingClientRect();
+    var container = document.createElement('div');
+    container.className = 'chance-animation';
+    container.style.left = rect.left + rect.width / 2 + 'px';
+    container.style.top = rect.top + rect.height / 2 + 'px';
+    container.setAttribute('aria-hidden', 'true');
+    var animation = null;
+    var finished = false;
+    var watchdog = setTimeout(function() {
+        console.error('Animacja Szansy nie zakończyła się w oczekiwanym czasie.');
+        finish();
+    }, 8000);
+
+    function finish() {
+        if (finished) return;
+        finished = true;
+        clearTimeout(watchdog);
+        if (animation) {
+            try {
+                animation.destroy();
+            } catch (error) {
+                console.error('Nie udało się usunąć animacji Szansy:', error);
+            }
+        }
+        container.remove();
+        done();
+    }
+
+    try {
+        document.body.appendChild(container);
+        animation = lottie.loadAnimation({
+            container: container,
+            renderer: 'svg',
+            loop: false,
+            autoplay: true,
+            path: '/plansza/szansa.json'
+        });
+        animation.addEventListener('complete', finish);
+        animation.addEventListener('data_failed', function() {
+            console.error('Nie udało się załadować animacji Szansy.');
+            finish();
+        });
+    } catch (error) {
+        console.error('Nie udało się uruchomić animacji Szansy:', error);
+        finish();
+    }
+}
+
 function mpPlayEvent(ev, finalState, next) {
     var player = finalState.players[ev.player_id];
     var name = player ? player.name : 'Gracz';
@@ -147,14 +205,25 @@ function mpPlayEvent(ev, finalState, next) {
         if (ev.type === 'quiz_finished') document.getElementById('quiz-modal').style.display = 'none';
         var line = mpDescribeEvent(ev, name, player, finalState);
         if (line) {
-            showMsg(line[0]);
-            var shouldShowCard = isMine &&
-                (ev.type === 'chance_card' ||
-                    (ev.type === 'field' && ['stolowka', 'strefarelaksu', 'biblioteka'].indexOf(ev.cell) !== -1));
-            if (shouldShowCard && typeof window.animateDiceCard === "function") {
-                window.animateDiceCard(line[0]);
+            function showEventMessage() {
+                try {
+                    showMsg(line[0]);
+                    var shouldShowCard = isMine &&
+                        (ev.type === 'chance_card' ||
+                            (ev.type === 'field' && ['stolowka', 'strefarelaksu', 'biblioteka'].indexOf(ev.cell) !== -1));
+                    if (shouldShowCard && typeof window.animateDiceCard === "function") {
+                        window.animateDiceCard(line[0]);
+                    }
+                } catch (error) {
+                    console.error('Błąd wyświetlania zdarzenia:', error);
+                }
+                setTimeout(next, line[1]);
             }
-            setTimeout(next, line[1]);
+            if (ev.type === 'chance_card') {
+                mpPlayChanceAnimation(player && player.pos, showEventMessage);
+            } else {
+                showEventMessage();
+            }
         } else {
             next();
         }
