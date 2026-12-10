@@ -382,7 +382,6 @@ function initFirstGameRules() {
     return;
   }
 
-  showOverlay();
   fetch(API_URL + "/rules-status", {
     headers: { Authorization: "Bearer " + token },
   })

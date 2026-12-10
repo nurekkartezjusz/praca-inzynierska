@@ -105,6 +105,7 @@ test('authenticated player with completed games skips the rules', async () => {
     });
 
     page.context.initFirstGameRules();
+    assert.equal(page.elements['first-game-rules-overlay'].hidden, true);
     await new Promise(resolve => setImmediate(resolve));
 
     assert.equal(page.elements['first-game-rules-overlay'].hidden, true);
