@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <title>Książka</title>
+    <title>Zasady gry</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap&subset=latin,latin-ext" rel="stylesheet">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
@@ -18,6 +18,7 @@
     <div class="paper cover" id="p1">
         <div class="front cover-front">
             <div class="page left">
+                <img src="img/logowsb.png" alt="Logo WSB Merito" class="logo-merito">
                 <h2>Wielka Studencka Batalia</h2>
                 <p>Zasady gry</p>
             </div>
@@ -44,7 +45,10 @@
                     4. Reguły rozgrywki
                 </p>
                 <p class="spis-item" data-action="goToPage" data-arg="6">
-                    5. Klasy
+                    5. Statystyki
+                </p>
+                <p class="spis-item" data-action="goToPage" data-arg="7">
+                    6. Klasy
                 </p>
             </div>
         </div>
@@ -129,6 +133,31 @@
             </p>
         </div>
         <div class="back">
+            <div class="page left">
+                <h2>Statystyki</h2>
+                <p>Mądrość</p>
+                <img src="../plansza/img/brain.png" alt="mądrość" class="statystyki">
+                <p>Można ją wykorzystać do wyeliminowania jednej błędnej odpowiedzi w pytaniu.</p>
+                <p>Szczęście</p>
+                <img src="../plansza/img/star.png" alt="szczęście" class="statystyki">
+                <p>Każdy punkt szczęścia daje 10% szansy na otrzymanie pytania z poprzedniej gry.</p>
+            </div>
+        </div>
+    </div>
+    <div class="paper" id="p6">
+        <div class="front">
+            <div class="page right">
+                <h2>&nbsp;</h2>
+                <p>HP</p>
+                <img src="../plansza/img/heart.png" alt="hp" class="statystyki">
+                <p>Jeśli HP spadnie do zera, w każdej kolejnej turze odejmowany jest jeden kryształek.</p>
+                <p>Akcja trwa do momentu utraty wszystkich kryształków lub odzyskania jednego punktu HP.</p>
+            </div>
+            <p class="powrot" data-action="goToPage" data-arg="1">
+                ⬅ Powrót
+            </p>
+        </div>
+        <div class="back">
             <div class="page right">
                 <h2>Klasy</h2>
                 <p>Leniuch</p>
@@ -136,7 +165,7 @@
             </div>
         </div>
     </div>
-    <div class="paper" id="p6">
+    <div class="paper" id="p7">
         <div class="front">
             <div class="page left">
                 <p>"A to trzeba było zrobić?"</p>
@@ -159,7 +188,7 @@
             </div>
         </div>
     </div>
-    <div class="paper" id="p7">
+    <div class="paper" id="p8">
         <div class="front">
             <div class="page left">
                 <p>"To było na slajdzie."</p>
@@ -182,7 +211,7 @@
             </div>
         </div>
     </div>
-    <div class="paper" id="p8">
+    <div class="paper" id="p9">
         <div class="front">
             <div class="page left">
                 <p>"Byłem na treningu"</p>
@@ -204,7 +233,7 @@
             </div>
         </div>
     </div>
-    <div class="paper cover" id="p9">
+    <div class="paper cover" id="p10">
         <div class="front">
             <div class="page left">
                 <h2></h2>
