@@ -38,12 +38,40 @@
                 <p id="music-player-status" class="music-player-status" role="status" aria-live="polite"></p>
             </div>
         </div>
-        <button id="music-mute-toggle" class="menu-icon music-toggle music-mute-toggle" type="button" aria-label="Wycisz dźwięk" aria-pressed="false" title="Wycisz dźwięk">
-            <img src="../plansza/menu_img/volume.png" alt="">
-        </button>
         <a href="../zasady/zasady.html" class="menu-icon" target="_blank" rel="noopener" title="Zasady gry">
             <img src="../plansza/menu_img/book.png" alt="Zasady gry">
         </a>
+        <button id="settings-toggle" class="menu-icon" type="button" aria-label="Otwórz ustawienia" aria-haspopup="dialog" aria-controls="settings-overlay">
+            <img src="../images/settings.png" alt="">
+        </button>
+    </div>
+    <div id="settings-overlay" class="settings-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+        <section class="settings-dialog">
+            <header class="settings-header">
+                <h2 id="settings-title">Ustawienia</h2>
+                <button id="settings-close" class="settings-close" type="button" aria-label="Zamknij ustawienia">×</button>
+            </header>
+            <div class="settings-content">
+                <fieldset class="settings-group">
+                    <legend>Dźwięki</legend>
+                    <button id="music-mute-toggle" class="settings-sound-toggle music-toggle music-mute-toggle" type="button" aria-label="Wycisz dźwięk" aria-pressed="false" title="Wycisz dźwięk">
+                        <img src="../plansza/menu_img/volume.png" alt="">
+                        <span>Dźwięki gry</span>
+                    </button>
+                </fieldset>
+                <fieldset class="settings-group">
+                    <legend>Plansza</legend>
+                    <label class="settings-checkbox">
+                        <input id="board-images-toggle" type="checkbox">
+                        <span>Włącz obrazki na planszy</span>
+                    </label>
+                    <label class="settings-checkbox">
+                        <input id="board-labels-toggle" type="checkbox" checked>
+                        <span>Włącz napisy na planszy</span>
+                    </label>
+                </fieldset>
+            </div>
+        </section>
     </div>
     
     <button class="fullscreen-btn-corner" data-action="toggleBoardFullscreen" id="fullscreen-btn">
@@ -761,5 +789,6 @@
 <script src="script.js"></script>
 <script src="multiplayer.js"></script>
 <script src="music.js"></script>
+<script src="settings.js"></script>
 </body>
 </html>

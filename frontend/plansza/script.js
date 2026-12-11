@@ -2952,7 +2952,6 @@ function getMinBoardZoom(board, boardMap) {
 
 // Stosuje aktualne powiększenie i przesunięcie kamery planszy.
 function updateBoardCamera(boardMap) {
-  boardMap.classList.toggle("room-backgrounds-visible", boardZoom >= 1.2);
   if (boardZoom === 1 && boardCameraX === 0 && boardCameraY === 0) {
     boardMap.style.removeProperty("transform");
     return;

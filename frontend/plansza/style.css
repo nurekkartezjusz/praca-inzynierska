@@ -378,6 +378,9 @@ body {
 .board-map.room-backgrounds-visible .piwnica{
     background-image: url("board_img/podworko.png");
 }
+.board-map.board-labels-hidden .cell:not(.korytarz){
+    font-size: 0;
+}
 .start:hover{
     background-color: #C79CA0;
     box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #000;
@@ -859,6 +862,100 @@ body {
     width: 30px;
     height: 30px;
     object-fit: contain;
+}
+.settings-overlay{
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+}
+.settings-overlay[hidden]{
+    display: none;
+}
+.settings-dialog{
+    width: min(420px, 100%);
+    border: 3px solid #fff;
+    background: linear-gradient(180deg, #9279DD 0%, #8FB2E8 100%);
+    box-shadow: inset 2px 2px 0 #fff, 6px 6px 0 #000;
+    color: #fff;
+}
+.settings-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: #422A88;
+    border-bottom: 2px solid #1E1B3A;
+}
+.settings-header h2{
+    margin: 0;
+    font-family: var(--class-font);
+    font-size: 13px;
+}
+.settings-close{
+    width: 30px;
+    height: 30px;
+    border: 2px solid #1E1B3A;
+    background: #A78BFA;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+.settings-content{
+    display: grid;
+    gap: 18px;
+    padding: 20px;
+}
+.settings-group{
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 14px;
+    border: 2px solid rgba(255,255,255,.7);
+}
+.settings-group legend{
+    padding: 0 6px;
+    font-family: var(--class-font);
+    font-size: 10px;
+}
+.settings-sound-toggle,
+.settings-checkbox{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #241743;
+    font: 16px var(--font-secondary);
+}
+.settings-sound-toggle{
+    width: fit-content;
+    padding: 6px 10px;
+    border: 2px solid #6f4fb3;
+    background: #e0d4f3;
+    cursor: pointer;
+}
+.settings-sound-toggle img{
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+.settings-sound-toggle:focus-visible,
+.settings-close:focus-visible,
+.settings-checkbox input:focus-visible{
+    outline: 3px solid #402462;
+    outline-offset: 3px;
+}
+.settings-checkbox{
+    cursor: pointer;
+}
+.settings-checkbox input{
+    width: 18px;
+    height: 18px;
+    accent-color: #422A88;
 }
 .fullscreen-btn-corner{
     font-family: 'Press Start 2P', 'Courier New', monospace;
