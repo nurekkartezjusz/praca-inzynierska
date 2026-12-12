@@ -1,3 +1,7 @@
+# Kod działa w oparciu o maszynę stanów - bot nie przechowuje własnej pamięci między ruchami, lecz za każdym razem analizuje bieżący stan gry (state), aktualną fazę (phase)
+# i ewentualne informacje pomocnicze (resume), zwracając słownik z pojedynzą decyzją dla silnika gry (engine).
+
+
 """Decyzje bota dla wspólnego silnika gry."""
 
 import random
@@ -17,6 +21,8 @@ from game.common import (
 
 def choose_action(state: dict, phase: str, resume: dict, player_id: int, rng: random.Random) -> dict:
     player = state["players"][player_id]
+
+    # Proste fazy obsługują akcje wymagane przez wspólny silnik gry.
     if phase == AWAITING_ROLL:
         return {"type": "roll"}
     if phase == AWAITING_FIELD_RESOLUTION:
@@ -26,6 +32,7 @@ def choose_action(state: dict, phase: str, resume: dict, player_id: int, rng: ra
     if phase == AWAITING_LIBRARY:
         return {"type": "library_exchange", "accept": player["crystals"] < 15}
     if phase == AWAITING_QUIZ:
+        # Mądrość i klasa wpływają na szansę poprawnej odpowiedzi; resztę zgadujemy.
         quiz = resume["quiz"]
         question = questions.get_question(quiz["questions"][quiz["answered"]])
         probability = 0.4 + player["wisdom"] * 0.08
@@ -41,8 +48,11 @@ def choose_action(state: dict, phase: str, resume: dict, player_id: int, rng: ra
             answer = rng.choice(wrong)
         return {"type": "answer", "index": answer}
     if phase == AWAITING_DZIEKANAT:
+        # Jeśli bot może od razu wygrać obronę, wybiera ją przed zakupami.
         if rules.get_floor(player["pos"]) == 1 and player["crystals"] >= fields.CRYSTALS_FOR_DEFENCE:
             return {"type": "dziekanat", "choice": "obrona"}
+
+        # Priorytet zakupów: kryształ, HP, karta skrócenia, a na końcu opłata.
         prepay = player["coins"] >= 1 and not player["tempCzesnePaid"] and rng.random() < 0.4
         buy_hp = player["coins"] >= 2 and player["hp"] < 4 and rng.random() < 0.5
         buy_crystal = (
@@ -80,6 +90,7 @@ def play_until_human_turn(
 ) -> tuple[dict, str, dict, list[dict]]:
     """Wykonuje turę bota i zwraca stan, gdy sterowanie wróci do człowieka."""
     events: list[dict] = []
+    # Limit zabezpiecza przed utknięciem, jeśli silnik nie zakończy tury.
     for _ in range(max_actions):
         if state.get("gameOver") or phase == FINISHED or state["turn"] != bot_player_id:
             return state, phase, resume, events

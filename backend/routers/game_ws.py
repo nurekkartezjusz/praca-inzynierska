@@ -104,12 +104,20 @@ async def monitor_afk() -> None:
     while True:
         try:
             with SessionLocal() as db:
-                rows = db.query(GameSession.invitation_id).filter(
+                rows = db.query(
+                    GameSession.invitation_id,
+                    GameSession.state["turn_deadline"].astext,
+                ).filter(
                     GameSession.status == "active"
                 ).all()
 
-            for (room_id,) in rows:
+            for room_id, deadline in rows:
                 try:
+                    if deadline is not None and not service.turn_deadline_has_passed(
+                        {"turn_deadline": deadline}
+                    ):
+                        continue
+
                     await check_afk_room(room_id)
                 except Exception:
                     logger.exception("Błąd sprawdzania AFK w pokoju %s", room_id)
