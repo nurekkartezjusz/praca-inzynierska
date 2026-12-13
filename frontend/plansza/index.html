@@ -27,10 +27,6 @@
     </div>
     <div class="top-menu">
         <div class="music-control">
-            <button id="music-toggle" class="menu-icon music-toggle" type="button" aria-label="Odtwórz muzykę" aria-pressed="false" title="Odtwórz muzykę">
-                <img src="../plansza/menu_img/music-note.png" alt="">
-            </button>
-            <button id="music-panel-toggle" class="music-panel-toggle" type="button" aria-expanded="false" aria-controls="music-player" hidden>Odtwarzacz</button>
             <div id="music-player" class="music-player" hidden>
                 <p class="music-player-title">Muzyka z playlisty</p>
                 <div id="music-player-frame"></div>
@@ -45,6 +41,8 @@
             <img src="../images/settings.png" alt="">
         </button>
     </div>
+
+    
     <div id="settings-overlay" class="settings-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
         <section class="settings-dialog">
             <header class="settings-header">
@@ -53,11 +51,17 @@
             </header>
             <div class="settings-content">
                 <fieldset class="settings-group">
-                    <legend>Dźwięki</legend>
-                    <button id="music-mute-toggle" class="settings-sound-toggle music-toggle music-mute-toggle" type="button" aria-label="Wycisz dźwięk" aria-pressed="false" title="Wycisz dźwięk">
-                        <img src="../plansza/menu_img/volume.png" alt="">
+                    <legend>Dźwieki</legend>
+                    <label class="settings-volume" for="music-volume">
+                        <span>Muzyka</span>
+                        <input id="music-volume" type="range" min="0" max="100" step="1" value="100">
+                        <output id="music-volume-value" for="music-volume">100%</output>
+                    </label>
+                    <label class="settings-volume" for="game-sound-volume">
                         <span>Dźwięki gry</span>
-                    </button>
+                        <input id="game-sound-volume" type="range" min="0" max="100" step="1" value="100">
+                        <output id="game-sound-volume-value" for="game-sound-volume">100%</output>
+                    </label>
                 </fieldset>
                 <fieldset class="settings-group">
                     <legend>Plansza</legend>
@@ -314,38 +318,6 @@
                 </div>
             </div>
 
-         <!--
-            
-             <div class="main-popup">
-            <div class="choice-popup">
-                <div class="small-menu">
-                    <p>Z kim chcesz zagrac?</p>
-                    <button class="close-btn">X</button>
-                </div>
-                <div class="choice-options">
-                    <div class="bot-column">
-                        <h4>Komputer</h4>
-                        <div class="avatar-container">
-                            <img class="layer" src="img/komputer.png" alt="Komputer">
-                        </div>
-                        <button class="choice-btn" id="bot-choice-btn">Wybierz bota</button>
-                    </div>
-                    <div class="friends-column">
-                        <h4>Znajomi</h4>
-                        <div class="avatar-container">
-                            <img class="layer skora">
-                            <img class="layer usta">
-                            <img class="layer oczy">
-                            <img class="layer wlosy">
-                            <img class="layer koszulka">
-                            <img class="layer spodnie">
-                        </div>
-                    <button class="choice-btn" id="friend-choice-btn">Wybierz znajomego</button>
-                    </div>
-                </div>
-            </div>
-</div>
--->
 
             <div class="class-popup main-window" style="display:none;" id="class-selection-popup">
                 <div class="menu-bar">

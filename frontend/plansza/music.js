@@ -8,23 +8,81 @@ var musicAutoHideAllowed = false;
 var musicAutoHideOnPlaying = false;
 var musicAutoHideTimer = null;
 var musicMuted = false;
+var musicVolume = 100;
+var gameSoundVolume = 100;
 
 document.addEventListener('DOMContentLoaded', function() {
     var panel = document.getElementById('music-player');
     var menuButton = document.getElementById('music-toggle');
     var panelButton = document.getElementById('music-panel-toggle');
     var playButton = document.getElementById('music-play-toggle');
-    var muteButton = document.getElementById('music-mute-toggle');
+    var musicVolumeSlider = document.getElementById('music-volume');
+    var musicVolumeOutput = document.getElementById('music-volume-value');
+    var gameVolumeSlider = document.getElementById('game-sound-volume');
+    var gameVolumeOutput = document.getElementById('game-sound-volume-value');
     var status = document.getElementById('music-player-status');
-    if (!panel || !menuButton || !panelButton || !playButton || !muteButton || !status) return;
+    if (!panel || !playButton || !status) return;
 
-    panelButton.addEventListener('click', function() {
-        cancelAutoHide();
-        setPanelOpen(panel.hidden);
-        if (!panel.hidden) loadYouTubePlayer();
-    });
+    try {
+        var savedVolume = window.localStorage.getItem('boardSoundVolume');
+        var savedGameVolume = window.localStorage.getItem('gameSoundVolume');
+        if (savedVolume !== null) {
+            musicVolume = Math.max(0, Math.min(100, parseInt(savedVolume, 10) || 0));
+        }
+        if (savedGameVolume !== null) {
+            gameSoundVolume = Math.max(0, Math.min(100, parseInt(savedGameVolume, 10) || 0));
+        }
+    } catch (error) {
+        // Storage is optional (for example in private browsing).
+    }
+    musicMuted = musicVolume === 0;
+    setBoardSoundMuted(gameSoundVolume === 0);
+    setBoardSoundVolume(gameSoundVolume);
+    updateVolumeControls();
 
-    menuButton.addEventListener('click', togglePlayback);
+    if (musicVolumeSlider) {
+        musicVolumeSlider.addEventListener('input', function() {
+            musicVolume = Math.max(0, Math.min(100, parseInt(musicVolumeSlider.value, 10) || 0));
+            musicMuted = musicVolume === 0;
+            updateVolumeControls();
+            if (musicPlayerReady) {
+                if (musicMuted) musicPlayer.mute();
+                else {
+                    musicPlayer.unMute();
+                    musicPlayer.setVolume(musicVolume);
+                }
+            }
+            try {
+                window.localStorage.setItem('boardSoundVolume', String(musicVolume));
+            } catch (error) {
+                // Storage is optional.
+            }
+        });
+    }
+
+    if (gameVolumeSlider) {
+        gameVolumeSlider.addEventListener('input', function() {
+            gameSoundVolume = Math.max(0, Math.min(100, parseInt(gameVolumeSlider.value, 10) || 0));
+            setBoardSoundMuted(gameSoundVolume === 0);
+            setBoardSoundVolume(gameSoundVolume);
+            updateVolumeControls();
+            try {
+                window.localStorage.setItem('gameSoundVolume', String(gameSoundVolume));
+            } catch (error) {
+                // Storage is optional.
+            }
+        });
+    }
+
+    if (panelButton) {
+        panelButton.addEventListener('click', function() {
+            cancelAutoHide();
+            setPanelOpen(panel.hidden);
+            if (!panel.hidden) loadYouTubePlayer();
+        });
+    }
+
+    if (menuButton) menuButton.addEventListener('click', togglePlayback);
     playButton.addEventListener('click', togglePlayback);
 
     function togglePlayback() {
@@ -48,16 +106,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    muteButton.addEventListener('click', function() {
-        musicMuted = !musicMuted;
-        setBoardSoundMuted(musicMuted);
-        if (musicPlayerReady) {
-            if (musicMuted) musicPlayer.mute();
-            else musicPlayer.unMute();
-        }
-        updateMuteButton();
-    });
-
     window.startBoardMusic = function() {
         if (musicGameStarted) return;
         musicGameStarted = true;
@@ -77,14 +125,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function setPanelOpen(isOpen) {
         panel.hidden = !isOpen;
-        panelButton.setAttribute('aria-expanded', String(isOpen));
+        if (panelButton) panelButton.setAttribute('aria-expanded', String(isOpen));
     }
 
     function updateMusicButton(isPlaying) {
         var label = isPlaying ? 'Pauza' : 'Odtwórz';
-        menuButton.setAttribute('aria-pressed', String(isPlaying));
-        menuButton.setAttribute('aria-label', label);
-        menuButton.title = label;
+        if (menuButton) {
+            menuButton.setAttribute('aria-pressed', String(isPlaying));
+            menuButton.setAttribute('aria-label', label);
+            menuButton.title = label;
+        }
     }
 
     function cancelAutoHide() {
@@ -96,11 +146,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    function updateMuteButton() {
-        var label = musicMuted ? 'Włącz dźwięk' : 'Wycisz dźwięk';
-        muteButton.setAttribute('aria-pressed', String(musicMuted));
-        muteButton.setAttribute('aria-label', label);
-        muteButton.title = label;
+    function updateVolumeControls() {
+        if (musicVolumeSlider) musicVolumeSlider.value = String(musicVolume);
+        if (musicVolumeOutput) musicVolumeOutput.textContent = musicVolume + '%';
+        if (gameVolumeSlider) gameVolumeSlider.value = String(gameSoundVolume);
+        if (gameVolumeOutput) gameVolumeOutput.textContent = gameSoundVolume + '%';
     }
 
     function startPendingPlayback() {
@@ -132,6 +182,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     onReady: function() {
                         musicPlayerReady = true;
                         if (musicMuted) musicPlayer.mute();
+                        else musicPlayer.unMute();
+                        musicPlayer.setVolume(musicVolume);
                         playButton.disabled = false;
                         playButton.textContent = 'Odtwórz muzykę';
                         status.textContent = 'Kliknij, aby rozpocząć odtwarzanie.';

@@ -1,16 +1,21 @@
 var buttonAudioContext = null;
 var buttonAudioUnavailable = false;
 var boardSoundMuted = false;
+var boardSoundVolume = 1;
 
 function setBoardSoundMuted(muted) {
     boardSoundMuted = muted;
+}
+
+function setBoardSoundVolume(volume) {
+    boardSoundVolume = Math.max(0, Math.min(100, Number(volume) || 0)) / 100;
 }
 
 document.addEventListener('click', function (event) {
     var target = event.target;
     var button = target && typeof target.closest === 'function' ? target.closest('button') : null;
     if (!button || button.matches(':disabled') || buttonAudioUnavailable ||
-        boardSoundMuted || button.id === 'music-mute-toggle') return;
+        boardSoundMuted) return;
 
     if (!buttonAudioContext) {
         var AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -46,7 +51,8 @@ function playButtonClick() {
     oscillator.frequency.setValueAtTime(650, now);
     oscillator.frequency.exponentialRampToValueAtTime(400, now + 0.04);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.05, now + 0.003);
+    var peakGain = Math.max(0.0001, 0.05 * boardSoundVolume);
+    gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.003);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
     oscillator.connect(gain);
     gain.connect(buttonAudioContext.destination);

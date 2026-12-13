@@ -772,18 +772,6 @@ body {
 #music-toggle[aria-pressed="false"] img{
     opacity: .55;
 }
-.music-mute-toggle[aria-pressed="true"]::after{
-    content: "";
-    position: absolute;
-    width: 36px;
-    height: 3px;
-    background: #e31b36;
-    transform: rotate(-45deg);
-    box-shadow: 0 0 1px #fff;
-}
-.music-mute-toggle{
-    position: relative;
-}
 .music-player{
     position: absolute;
     top: 46px;
@@ -863,6 +851,12 @@ body {
     height: 30px;
     object-fit: contain;
 }
+#settings-toggle{
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
 .settings-overlay{
     position: fixed;
     inset: 0;
@@ -923,7 +917,6 @@ body {
     font-family: var(--class-font);
     font-size: 10px;
 }
-.settings-sound-toggle,
 .settings-checkbox{
     display: flex;
     align-items: center;
@@ -956,6 +949,27 @@ body {
     width: 18px;
     height: 18px;
     accent-color: #422A88;
+}
+.settings-volume{
+    display: grid;
+    grid-template-columns: 90px 1fr 48px;
+    align-items: center;
+    gap: 10px;
+    color: #241743;
+    font: 16px var(--font-secondary);
+}
+.settings-volume input{
+    width: 100%;
+    accent-color: #422A88;
+    cursor: pointer;
+}
+.settings-volume input:focus-visible{
+    outline: 3px solid #402462;
+    outline-offset: 3px;
+}
+.settings-volume output{
+    text-align: right;
+    font-size: 14px;
 }
 .fullscreen-btn-corner{
     font-family: 'Press Start 2P', 'Courier New', monospace;
